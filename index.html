@@ -143,7 +143,7 @@ function checkU(v,selfId){if(!/^[a-z0-9_.]{3,20}$/.test(v)){toast('اليوزر 
 const myRest=()=>db.restaurants.find(r=>r.ownerId===me);
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext;beep.ctx=beep.ctx||new A();const c=beep.ctx;if(c.state==='suspended')c.resume();const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.35,c.currentTime);o.start();o.frequency.exponentialRampToValueAtTime(1320,c.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.7);o.stop(c.currentTime+.7)}catch(e){}}
 let seenOrders=null,seenAsg=null,seenJ=null;
-function checkNewOrders(){const ids=new Set(db.orders.map(o=>o.id)),ak=new Set(db.orders.filter(o=>o.cid).map(o=>o.id+'|'+o.cid+'|'+o.cts)),jk=new Set((db.joins||[]).map(j=>j.id+'|'+j.st));
+function checkNewOrders(){if(FB_ON&&!loaded)return;const ids=new Set(db.orders.map(o=>o.id)),ak=new Set(db.orders.filter(o=>o.cid).map(o=>o.id+'|'+o.cid+'|'+o.cts)),jk=new Set((db.joins||[]).map(j=>j.id+'|'+j.st));
  if(seenOrders===null){seenOrders=ids;seenAsg=ak;seenJ=jk;return}
  const fresh=db.orders.filter(o=>!seenOrders.has(o.id)),fa=db.orders.filter(o=>o.cid===me&&!seenAsg.has(o.id+'|'+o.cid+'|'+o.cts)),fj=(db.joins||[]).filter(j=>!seenJ.has(j.id+'|'+j.st));seenOrders=ids;seenAsg=ak;seenJ=jk;const r=myRest();
  if(r&&fresh.some(o=>o.rid===r.id)){beep();setTimeout(beep,750);toast('🔔 طلب جديد عندك!')}
