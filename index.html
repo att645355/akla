@@ -96,10 +96,8 @@ select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-siz
 .dn{font-weight:700;font-size:14px;margin:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drn{font-size:11px;color:#888;margin:0 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dc .row{margin:0 2px}.dc .btn.s{padding:3px 12px;border-radius:10px}
 .rcv{height:74px;border-radius:12px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:40px}
 header{flex-wrap:wrap}#ab{flex-basis:100%}#ab:empty{display:none}
-.abx{display:flex;align-items:center;gap:10px;background:#fff;color:var(--d);border-radius:14px;padding:6px 8px 6px 6px;cursor:pointer;box-shadow:0 2px 8px #0002}
-.abp{width:34px;height:34px;border-radius:50%;background:#ffe9dc;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-.abt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.abt small{font-size:11px;color:#888}.abt b{font-size:15px}.abt span{font-size:12px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .abe{width:36px;height:36px;border-radius:50%;background:var(--m);color:#fff;border:0;padding:0;font-size:15px;flex:none}
+.abx{display:flex;align-items:center;background:transparent;color:#fff;border-radius:10px;padding:2px 4px;cursor:pointer}
+.abt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.abt small{font-size:11px;color:#ffd9c4}.abt b{font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.abt span{font-size:12px;color:#ffe9de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.abv{font-size:12px;opacity:.85}
 #am{position:fixed;inset:0;background:#0009;z-index:90;display:flex;align-items:flex-end;justify-content:center}#am .bx{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;animation:up .25s}@keyframes up{from{transform:translateY(60px);opacity:0}}
 .stories .av.ring.seen{box-shadow:0 0 0 3px #fff,0 0 0 6px #c4c4c4}.wst{background:#fff;color:var(--d);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px #0001}.wst .wh{font-size:22px;font-weight:bold;margin-bottom:10px}.wst .wr{display:flex;align-items:center;gap:12px}.wst .wsub{color:#888;font-size:14px}.wst .rb{width:52px;height:52px;border-radius:50%;background:#fff1e8;color:var(--m);border:0;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}.wst .rb input{display:none}.cbd{display:inline-block;vertical-align:middle}
 @media print{header,#bar,.noprint{display:none!important}}.mny{direction:ltr;unicode-bidi:isolate;letter-spacing:1px}.eye{border:0;background:none;font-size:17px;cursor:pointer;padding:0 6px;vertical-align:middle}
@@ -536,7 +534,7 @@ function courierBox(o){if(!o.cid)return '';const w=wu(o.cid);
 const cityOf=u=>u?(u.city||(/^موقعي/.test(u.address||'')?'':(u.address||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean).pop())||''):'';
 function abar(){const e=document.getElementById('ab');if(!e)return;const u=U();if(u&&u.role==='admin'){e.innerHTML='';return}
  const a=u&&u.address,c=cityOf(u);
- e.innerHTML=`<div class="abx" onclick="addrEdit()"><span class="abp">📍</span><div class="abt"><small>التوصيل إلى</small><b>${a?esc(c||(/^موقعي/.test(a)?'موقعي الحالي':a)):'حدد عنوانك'}</b>${a&&c&&a!==c&&!/^موقعي/.test(a)?`<span>${esc(a)}</span>`:''}</div><button class="abe" aria-label="تعديل العنوان">✏️</button></div>`}
+ e.innerHTML=`<div class="abx" onclick="addrEdit()"><div class="abt"><small>التوصيل إلى</small><b>${a?esc(c||(/^موقعي/.test(a)?'موقعي الحالي':a)):'حدد عنوانك'} <span class="abv">⌄</span></b>${a&&c&&a!==c&&!/^موقعي/.test(a)?`<span>${esc(a)}</span>`:''}</div></div>`}
 let AD=null;
 async function revGeo(la,ln){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=ar&lat=${la}&lon=${ln}`);const j=await r.json(),a=j.address||{};
  const street=[a.house_number,a.road].filter(Boolean).join(' '),area=a.suburb||a.neighbourhood||a.quarter||a.city_district||a.village||'',city=a.city||a.town||a.village||a.county||a.state_district||a.state||'';
