@@ -120,6 +120,7 @@ header{flex-wrap:wrap}#ab{flex-basis:100%}#ab:empty{display:none}
 .hbp{padding:2px 10px!important;min-width:0}.hbp .rid{display:block;animation:rbob 1.1s ease-in-out infinite;filter:drop-shadow(0 0 4px #b6e23a88)}.hbp .rb{animation:rbn .55s ease-in-out infinite alternate;transform-origin:30px 36px}.hbp .wh1,.hbp .wh2{animation:rsp .6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes rsp{to{transform:rotate(360deg)}}@keyframes rbob{50%{transform:translateY(-1.5px)}}@keyframes rbn{to{transform:translateY(-.8px) rotate(-1.5deg)}}@media(prefers-reduced-motion:reduce){.hbp .rid,.hbp .rb,.hbp .wh1,.hbp .wh2{animation:none}}
 header .hbg{width:42px;height:42px;padding:0!important;justify-content:center;color:#b6e23a}header .hbg svg{transition:transform .5s}header .hbg:active svg{transform:rotate(90deg)}
 .cls{display:inline-block;background:#d32f2f;color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;vertical-align:middle;margin-inline-start:4px}
+#sv .svw{position:absolute;bottom:18px;left:14px;z-index:5;background:#000a;color:#fff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer}
 .nav{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:380px;display:flex;justify-content:space-around;align-items:center;background:rgba(24,30,12,.96);backdrop-filter:blur(10px);border:1px solid #33401a;border-radius:999px;padding:4px;box-shadow:0 8px 28px #0006;z-index:20}
 .nav a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;color:#e9efd8;font-size:10px;font-weight:600;padding:5px 4px 4px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
 .nav a.on{background:#050505;color:#b6e23a}
@@ -158,7 +159,7 @@ function saveLocal(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
 function load(){return FB_ON?db:loadLocal()}
 let loaded=false;
 let FS=null,SUBS=[],CORE={},ordN=0,rbT=0,warnT=0;
-const C={profiles:{},users:{},stores:{},orders:{},stats:{},meta:{},reviews:{},coupons:{}};
+const C={profiles:{},users:{},stores:{},orders:{},stats:{},meta:{},reviews:{},coupons:{},sviews:{}};
 const PUBF=['name','username','img','role','courier','follows','stories','banned','favs'];
 const PRIVF=['email','phone','address','lat','lng','city','_ad','orders'];
 const clean=o=>JSON.parse(JSON.stringify(o));
@@ -181,9 +182,9 @@ function startSync(){SUBS.forEach(f=>f());SUBS=[];CORE={};ordN=0;ordReady=false;
  lsd(F.collection('meta').doc('cats'),'meta','cats');lsd(F.collection('meta').doc('support'),'meta','support');
  if(me){lsd(F.collection('meta').doc('banned'),'meta','banned');
   F.collection('profiles').doc(me).get().then(s=>{const adm=s.exists&&s.data().role==='admin';
-   if(adm){lsn(F.collection('users'),'users');lsn(F.collection('orders'),'orders',()=>{ordN=1;sched()});lsn(F.collection('coupons'),'coupons')}
+   if(adm){lsn(F.collection('users'),'users');lsn(F.collection('orders'),'orders',()=>{ordN=1;sched()});lsn(F.collection('coupons'),'coupons');lsn(F.collection('sviews'),'sviews')}
    else{lsd(F.collection('users').doc(me),'users',me);CORE.users=0;
-    ['uid','cid','oid'].forEach(f=>lsn(F.collection('orders').where(f,'==',me),'orders',()=>{ordN++;sched()}));lsn(F.collection('coupons').where('oid','==',me),'coupons')}
+    ['uid','cid','oid'].forEach(f=>lsn(F.collection('orders').where(f,'==',me),'orders',()=>{ordN++;sched()}));lsn(F.collection('coupons').where('oid','==',me),'coupons');lsn(F.collection('sviews').where('oid','==',me),'sviews')}
    sched()}).catch(()=>sched())}
  sched()}
 const werr=e=>{if(Date.now()-warnT>3000){warnT=Date.now();toast('⚠️ العملية دي مش مسموحة أو فشلت')}console.warn(e);sched()};
@@ -358,6 +359,12 @@ function doSignup(){const e=$('#e').value.trim().toLowerCase(),n=$('#n').value.t
  if(db.users.some(u=>u.email===e))return toast('الإيميل موجود');
  const u={id:'u'+Date.now(),name:n,username:us,email:e,pass:$('#p').value,phone:$('#ph').value,address:'',role:cr?'courier':'customer',follows:[],orders:0};db.users.push(u);save();me=u.id;localStorage.setItem('ekla_me',me);go('home')}
 let landed=false;function logout(){landed=false;if(FB_ON)fbAuth.signOut();me=null;localStorage.removeItem('ekla_me');cart={rid:null,items:{}};go('home')}
+
+/* ---------- مشاهدات الستوري ---------- */
+function recView(t,ownerUid,mine){if(!FB_ON||!FS||!me||mine||!ownerUid||ownerUid===me||isBanned(U()||{}))return;let sv_={};try{sv_=JSON.parse(localStorage.getItem('akla_sv'))||{}}catch(e){}const k=t.id+'_'+me;if(sv_[k])return;sv_[k]=1;try{localStorage.setItem('akla_sv',JSON.stringify(sv_))}catch(e){}
+ FS.collection('sviews').doc(k).set({sid:t.id,oid:ownerUid,uid:me,un:((U()||{}).name||'').slice(0,40),ts:Date.now()}).catch(()=>{})}
+function svList(sid){clearTimeout(svT);const l=Object.values(C.sviews).filter(v=>v.sid===sid).sort((a,b)=>b.ts-a.ts);const old=document.getElementById('svl');if(old)old.remove();const e=document.createElement('div');e.id='svl';e.style.cssText='position:fixed;inset:0;z-index:120;background:#000a;display:flex;align-items:flex-end';e.onclick=ev=>{if(ev.target===e){e.remove();showSt()}};
+ e.innerHTML=`<div style="background:#fff;color:#111;width:100%;max-height:70vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px"><h3 style="margin:0 0 10px">👁 ${l.length} مشاهدة</h3>${l.map(v=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #eee"><b class="sp">${esc(v.un||'مستخدم')}</b><span class="muted">${ago(v.ts)}</span></div>`).join('')||'<div class="muted">لسه مفيش مشاهدات</div>'}<button class="btn" style="width:100%;margin-top:12px" onclick="document.getElementById('svl').remove();showSt()">إغلاق</button></div>`;document.body.appendChild(e)}
 /* ---------- الإعدادات ---------- */
 const lrw=(i,t,f,x)=>`<div class="lr" onclick="${f}"><span>${i} ${t}</span>${x||'<i>‹</i>'}</div>`;
 function settings(){const u=U();if(!u)return login();const np=('Notification' in window)?Notification.permission:'na';
@@ -461,8 +468,8 @@ function stOwners(){const a=[...db.restaurants.filter(r=>r.verified&&actSt(r).le
 function openStory(k,id,all){const q=[];if(all)stOwners().forEach(a=>q.push([a[0],a[1]]));let i=q.findIndex(a=>a[1]===id);if(i<0){q.unshift([k,id]);i=0}sv={q,i,j:0};showSt()}
 function showSt(){clearTimeout(svT);if(!sv)return;const a=sv.q[sv.i];const o=a&&owner(a[0],a[1]);const ss=actSt(o);if(!o||!ss.length)return nextOwner();if(sv.j>=ss.length)return nextOwner();if(sv.j<0)sv.j=0;const t=ss[sv.j];
  let e=document.getElementById('sv');if(!e){e=document.createElement('div');e.id='sv';document.body.appendChild(e)}
- const mine=a[0]=='r'?isOwn(o):o.id===me;
- e.innerHTML=`<div class="spg">${ss.map((_,k)=>`<i><b style="width:${k<sv.j?100:0}%" ${k==sv.j?'id="sbar"':''}></b></i>`).join('')}</div><div class="hd">${a[0]=='r'?`<div class="av" ${bg(o.cover)} style="background-color:${o.color}">${o.cover?'':o.icon}</div>`:avatar(o,'sm')}<div class="sp"><b>${esc(o.name)}</b> <span style="opacity:.7;font-size:13px">${ago(t.ts)}</span></div>${mine?`<span class="x" onclick="clearTimeout(svT);askDel('تحذف الستوري ده؟',()=>delStory('${a[0]}','${o.id}','${t.id}'))">🗑</span>`:''}<span class="x" onclick="closeSt()">✕</span></div><div class="im" ${t.iid?`data-iid="${t.iid}" data-ov="1"`:''} style="${t.iid?'background:#222':t.bg?'background:'+t.bg:'background-image:url('+t.img+')'}" onclick="stTap(event)">${t.bg||t.iid?`<div class="tt"><div>${t.ic?`<div style="font-size:72px;line-height:1.2">${t.ic}</div>`:''}${esc(t.cap)}</div></div>`:t.cap?`<div class="cp">${esc(t.cap)}</div>`:''}</div>`;
+ const mine=a[0]=='r'?isOwn(o):o.id===me;recView(t,a[0]=='r'?o.ownerId:o.id,mine);const canSee=mine||isAdminId(),vn=canSee?Object.values(C.sviews).filter(v=>v.sid===t.id).length:0;
+ e.innerHTML=`<div class="spg">${ss.map((_,k)=>`<i><b style="width:${k<sv.j?100:0}%" ${k==sv.j?'id="sbar"':''}></b></i>`).join('')}</div><div class="hd">${a[0]=='r'?`<div class="av" ${bg(o.cover)} style="background-color:${o.color}">${o.cover?'':o.icon}</div>`:avatar(o,'sm')}<div class="sp"><b>${esc(o.name)}</b> <span style="opacity:.7;font-size:13px">${ago(t.ts)}</span></div>${mine?`<span class="x" onclick="clearTimeout(svT);askDel('تحذف الستوري ده؟',()=>delStory('${a[0]}','${o.id}','${t.id}'))">🗑</span>`:''}<span class="x" onclick="closeSt()">✕</span></div><div class="im" ${t.iid?`data-iid="${t.iid}" data-ov="1"`:''} style="${t.iid?'background:#222':t.bg?'background:'+t.bg:'background-image:url('+t.img+')'}" onclick="stTap(event)">${canSee?`<div class="svw" onclick="event.stopPropagation();svList('${t.id}')">👁 ${vn}</div>`:''}${t.bg||t.iid?`<div class="tt"><div>${t.ic?`<div style="font-size:72px;line-height:1.2">${t.ic}</div>`:''}${esc(t.cap)}</div></div>`:t.cap?`<div class="cp">${esc(t.cap)}</div>`:''}</div>`;
  {const sn=SEEN();sn[o.id]=Math.max(sn[o.id]||0,t.ts);try{localStorage.setItem('akla_seen',JSON.stringify(sn))}catch(e){}}
  const b=document.getElementById('sbar');if(b){b.style.transition='none';b.style.width='0';setTimeout(()=>{b.style.transition='width 5s linear';b.style.width='100%'},30)}
  svT=setTimeout(()=>{sv.j++;showSt()},5000)}
