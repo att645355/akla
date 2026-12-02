@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>أكلة - توصيل أكل</title>
+<title>زتونة | أكل لحد باب بيتك</title><meta name="application-name" content="زتونة"><meta name="apple-mobile-web-app-title" content="زتونة"><meta name="description" content="زتونة | أكل لحد باب بيتك">
 <meta name="theme-color" content="#0b0b0b"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png"><link rel="apple-touch-icon" href="assets/apple-180.png">
 <style>
 :root{--m:#5f9f00;--d:#14170f;--g:#f4f4f7;--ok:#16a34a}
@@ -118,7 +118,7 @@ header{flex-wrap:wrap}#ab{flex-basis:100%}#ab:empty{display:none}
 @media print{header,#bar,.noprint{display:none!important}}.mny{direction:ltr;unicode-bidi:isolate;letter-spacing:1px}.eye{border:0;background:none;font-size:17px;cursor:pointer;padding:0 6px;vertical-align:middle}
 .pbr{display:flex;gap:8px;margin:10px 14px 4px}.pb{flex:1;border:0;border-radius:12px;padding:11px 8px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--m);color:#fff}.pb.lt{background:#eaf5d2;color:#3d6600}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head><body>
-<header><h1 onclick="go('home')"><img src="assets/olive-512.png" alt="">أكلة</h1><span id="hb"></span><div id="ab"></div></header>
+<header><h1 onclick="go('home')"><img src="assets/olive-512.png" alt="">زتونة</h1><span id="hb"></span><div id="ab"></div></header>
 <main id="app"></main><div id="bar"></div>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
@@ -135,7 +135,7 @@ const STORAGE_ON=false; // Storage محتاج باقة Blaze - الصور بتت
 const SERVICE_FEE=3.5, DELIVERY=20, COUPONS={WELCOME50:{off:50,min:150},SAVE100:{off:100,min:300}};
 const STEPS=[['placed','تم الطلب'],['prep','قيد التحضير'],['out','مع المندوب'],['done','تم التسليم']];
 const K='ekla_db_v1';
-function seed(){return{users:[{id:'u0',name:'الأدمن',email:'admin@demo.com',pass:'admin123',role:'admin',follows:[],orders:0}],
+function seed(){return{users:[{id:'u0',name:'الأدمن',email:'admin@demo.com',pass:Math.random().toString(36),role:'admin',follows:[],orders:0}],
 restaurants:[
 {id:'r1',name:'كشري التحرير',icon:'🍛',color:'#ffd9a8',verified:true,posts:[{id:'p1',text:'🔥 عرض: كشري كبير + كوكاكولا بسعر خاص النهاردة بس',ts:Date.now()}],menu:[{id:'d1',name:'كشري كبير',price:55,desc:'أرز وعدس ومكرونة وصلصة',icon:'🍛'},{id:'d2',name:'كشري وسط',price:40,desc:'',icon:'🍲'},{id:'d3',name:'حواوشي',price:70,desc:'عيش بلدي ولحمة',icon:'🥙'}]},
 {id:'r2',name:'برجر هاوس',icon:'🍔',color:'#ffc9c9',verified:true,posts:[{id:'p2',text:'🍟 بطاطس مجانية مع أي وجبة برجر',ts:Date.now()-3600000}],menu:[{id:'d4',name:'تشيز برجر',price:95,desc:'لحم بقري 150 جم',icon:'🍔'},{id:'d5',name:'دبل برجر',price:140,desc:'',icon:'🍔'},{id:'d6',name:'بطاطس',price:35,desc:'',icon:'🍟'}]},
@@ -249,7 +249,7 @@ function srchHTML(){const q=nz(sq);if(!q)return '';const vs=db.restaurants.filte
  if(us.length)h+=`<h4 style="margin:8px 0 0">👤 ناس</h4>`+us.map(x=>`<div class="sr" onclick="go('uprof',{id:'${x.id}'})">${avatar(x,'sm')}<div class="sp"><b>${esc(x.name)}</b><div class="un">${x.username?uname(x):''}</div></div></div>`).join('');
  return `<div class="card">${h||'<div class="muted" style="text-align:center">مفيش نتايج لـ "'+esc(sq)+'" 🤷</div>'}</div>`}
 function srch(){const a=document.getElementById('sres'),b=document.getElementById('hm'),c=document.getElementById('sch');if(!a)return;a.innerHTML=srchHTML();c.innerHTML=schHTML();b.style.display=nz(sq)?'none':''}
-function home(){return `<div class="hero"><div class="sp"><b>اطلب أكلك</b><b>وهيوصلك لحد باب بيتك</b><span>أحلى أكل من مطاعم مدينتك</span></div><img src="assets/logo.webp" alt=""></div><div class="card" style="padding:8px"><input id="sq" type="search" placeholder="🔍 دوّر على مطعم، أكلة، مستخدم أو @يوزر" value="${esc(sq)}" oninput="sq=this.value;srch()" style="margin:0"><div id="sch">${schHTML()}</div></div><div id="sres">${srchHTML()}</div><div id="hm" style="${nz(sq)?'display:none':''}">${home0()}</div>`}
+function home(){return `<div class="hero"><div class="sp"><b>زتونة</b><b style="font-size:17px;color:#fff">أكل لحد باب بيتك</b><span>أحلى أكل من مطاعم مدينتك</span></div><img src="assets/logo.webp" alt=""></div><div class="card" style="padding:8px"><input id="sq" type="search" placeholder="🔍 دوّر على مطعم، أكلة، مستخدم أو @يوزر" value="${esc(sq)}" oninput="sq=this.value;srch()" style="margin:0"><div id="sch">${schHTML()}</div></div><div id="sres">${srchHTML()}</div><div id="hm" style="${nz(sq)?'display:none':''}">${home0()}</div>`}
 function home0(){const u=U(),vs=db.restaurants.filter(r=>r.verified);
  const feedRs=u?vs.filter(r=>u.follows.includes(r.id)):[];
  const posts=vs.flatMap(r=>r.posts.map(p=>({...p,r}))).sort((a,b)=>b.ts-a.ts).filter(p=>!u||!feedRs.length||u.follows.includes(p.r.id));
