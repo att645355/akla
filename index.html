@@ -71,12 +71,13 @@ let fbAuth=null, fbDoc=null, fbUnsub=null;
 function loadLocal(){try{return JSON.parse(localStorage.getItem(K))||seed()}catch(e){return seed()}}
 function saveLocal(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
 function load(){return FB_ON?db:loadLocal()}
-function save(){saveLocal();if(FB_ON&&fbDoc)fbDoc.set({json:JSON.stringify(db)}).catch(()=>toast('مشكلة في حفظ البيانات'))}
+let loaded=false;
+function save(){saveLocal();if(FB_ON&&fbDoc&&loaded)fbDoc.set({json:JSON.stringify(db)}).catch(()=>toast('مشكلة في حفظ البيانات'))}
 function ensureProfile(u){if(!u)return;if(db.users.some(x=>x.id===u.uid))return;const em=(u.email||'').toLowerCase();db.users.push({id:u.uid,name:u.displayName||em.split('@')[0]||'مستخدم',email:em,phone:'',address:'',role:em===ADMIN_EMAIL?'admin':'customer',follows:[],orders:0});save()}
 if(FB_ON){firebase.initializeApp(FIREBASE_CONFIG);fbAuth=firebase.auth();fbDoc=firebase.firestore().collection('app').doc('db');
- fbAuth.onAuthStateChanged(u=>{me=u?u.uid:null;if(u)ensureProfile(u);
+ fbAuth.onAuthStateChanged(u=>{me=u?u.uid:null;loaded=false;
   if(fbUnsub)fbUnsub();
-  fbUnsub=fbDoc.onSnapshot(s=>{if(s.exists){try{db=JSON.parse(s.data().json)}catch(e){}}else if(fbAuth.currentUser)fbDoc.set({json:JSON.stringify(db)});
+  fbUnsub=fbDoc.onSnapshot(s=>{if(s.exists){try{db=JSON.parse(s.data().json)}catch(e){}loaded=true}else{loaded=true;if(fbAuth.currentUser)fbDoc.set({json:JSON.stringify(db)})}
    if(me&&fbAuth.currentUser)ensureProfile(fbAuth.currentUser);checkNewOrders();render()},()=>render())});
 }else{db=loadLocal();me=localStorage.getItem('ekla_me')||null}
 const $=s=>document.querySelector(s), U=()=>db.users.find(u=>u.id===me), R=id=>db.restaurants.find(r=>r.id===id);
