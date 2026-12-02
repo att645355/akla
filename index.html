@@ -25,6 +25,16 @@ label{font-size:14px;color:#555}
 svg.map{width:100%;border-radius:12px;background:#e7f1e4}
 .tabs{display:flex;gap:8px;margin-bottom:12px;overflow:auto}.tabs button{white-space:nowrap}
 .muted{color:#777;font-size:14px}.price{color:var(--m);font-weight:bold}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:6px}
+.sty{flex:none;width:78px;text-align:center;cursor:pointer}
+.av{position:relative;width:68px;height:68px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:34px;background-size:cover;background-position:center;border:3px solid var(--m);box-shadow:0 0 0 3px #fff}
+.av .pl{position:absolute;bottom:-4px;left:-4px;width:24px;height:24px;border-radius:50%;background:var(--m);color:#fff;border:2px solid #fff;font-size:17px;font-weight:bold;line-height:20px;text-align:center}
+.av .pl.on{background:var(--ok)}
+.sty small{display:block;font-size:12px;line-height:1.2;max-height:30px;overflow:hidden}
+.banner{background:linear-gradient(135deg,#ff5a1f,#ff9a3c);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
+.banner .btn{background:#fff;color:var(--m);font-weight:bold;margin-top:8px}
+.prof{text-align:center;padding-top:0}.prof .big{width:96px;height:96px;font-size:50px;margin:-48px auto 8px;border-width:4px}
+.stats{display:flex;justify-content:space-around;margin:10px 0}.stats b{display:block;font-size:20px}
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;z-index:9}
 </style></head><body>
 <header><h1 onclick="go('home')">🍽️ أكلة</h1><span id="hb"></span></header>
@@ -77,16 +87,18 @@ const bg=i=>i?`style="background-image:url(${i})"`:'';
 function render(){
  db=load();const u=U();
  $('#hb').innerHTML=u?`<button onclick="go('account')">👤 ${esc(u.name)}</button>`:`<button onclick="go('login')">دخول</button>`;
- const f={home,login,signup,rest,cartv,account,track,orders,dash,admin}[view.n]||home;
+ const f={regstore,home,login,signup,rest,cartv,account,track,orders,dash,admin}[view.n]||home;
  $('#app').innerHTML=f();
  const n=Object.values(cart.items).reduce((a,b)=>a+b.q,0);
- $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:`<div class="bar" style="justify-content:space-around"><a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('orders')">📦 طلباتي</a><a onclick="go('account')">👤 حسابي</a></div>`;
+ $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:`<div class="bar" style="justify-content:space-around"><a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('orders')">📦 طلباتي</a><a onclick="go('account')">👤 حسابي</a>${me&&!myRest()&&U()&&U().role!=='admin'?`<a onclick="go('regstore')" style="color:var(--m);font-weight:bold">🏪 متجر</a>`:''}</div>`;
 }
 /* ---------- الرئيسية ---------- */
 function home(){const u=U(),vs=db.restaurants.filter(r=>r.verified);
  const feedRs=u?vs.filter(r=>u.follows.includes(r.id)):[];
  const posts=vs.flatMap(r=>r.posts.map(p=>({...p,r}))).sort((a,b)=>b.ts-a.ts).filter(p=>!u||!feedRs.length||u.follows.includes(p.r.id));
  return `<div class="card"><b>📍 التوصيل إلى:</b> ${esc(U()?.address||'سجّل دخولك وحدد عنوانك')}</div>
+ ${u&&u.role!=='admin'&&!myRest()?`<div class="banner"><b style="font-size:18px">🏪 عندك مطعم أو محل؟</b><div>سجّل كتاجر وابدأ تستقبل طلبات</div><button class="btn" onclick="go('regstore')">سجّل كتاجر</button></div>`:''}
+ <div class="stories">${vs.map(r=>`<div class="sty" onclick="go('rest',{id:'${r.id}'})"><div class="av" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}<span class="pl ${u&&u.follows.includes(r.id)?'on':''}" onclick="event.stopPropagation();follow('${r.id}')">${u&&u.follows.includes(r.id)?'✓':'+'}</span></div><small>${esc(r.name)}</small></div>`).join('')}</div>
  <h3>🔔 جديد من المطاعم ${feedRs.length?'اللي بتتابعها':''}</h3>
  ${posts.map(p=>`<div class="card" onclick="go('rest',{id:'${p.r.id}'})"><span class="tag">${p.r.icon} ${esc(p.r.name)}</span><p>${esc(p.text)}</p></div>`).join('')||'<div class="card muted">لا يوجد عروض. تابع مطاعم عشان تظهر هنا.</div>'}
  <h3>🍴 المطاعم</h3><div class="grid">${vs.map(r=>`<div class="card" onclick="go('rest',{id:'${r.id}'})"><div class="cover" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="row"><b class="sp">${esc(r.name)}</b>${u&&u.follows.includes(r.id)?'<span class="tag">✓ متابَع</span>':''}</div><div class="muted">${r.menu.length} صنف</div></div>`).join('')}</div>`}
@@ -97,24 +109,29 @@ function doLogin(){const e=$('#e').value.trim().toLowerCase(),p=$('#p').value;
  const u=db.users.find(x=>x.email===e&&x.pass===p);if(!u)return toast('بيانات غلط');me=u.id;localStorage.setItem('ekla_me',me);go('home')}
 function signup(){return `<div class="card"><h3>حساب جديد</h3><label>الاسم</label><input id="n"><label>الإيميل</label><input id="e" type="email"><label>الباسورد (6 أحرف على الأقل)</label><input id="p" type="password"><label>رقم التليفون</label><input id="ph" type="tel"><button class="btn" onclick="doSignup()">إنشاء حساب</button></div>`}
 function doSignup(){const e=$('#e').value.trim().toLowerCase(),n=$('#n').value.trim();if(!n||!e||$('#p').value.length<6)return toast('كمل البيانات');
- if(FB_ON){fbAuth.createUserWithEmailAndPassword(e,$('#p').value).then(c=>{db.users.push({id:c.user.uid,name:n,email:e,phone:$('#ph').value,address:'',role:e===ADMIN_EMAIL?'admin':'customer',follows:[],orders:0});save();go('home')}).catch(er=>toast(er&&er.code==='auth/email-already-in-use'?'الإيميل موجود':'حصل خطأ، جرب تاني'));return}
+ if(FB_ON){fbAuth.createUserWithEmailAndPassword(e,$('#p').value).then(c=>{let x=db.users.find(y=>y.id===c.user.uid);if(!x){x={id:c.user.uid,email:e,address:'',role:e===ADMIN_EMAIL?'admin':'customer',follows:[],orders:0};db.users.push(x)}x.name=n;x.phone=$('#ph').value;save();go('home')}).catch(er=>toast(er&&er.code==='auth/email-already-in-use'?'الإيميل موجود':'حصل خطأ، جرب تاني'));return}
  if(db.users.some(u=>u.email===e))return toast('الإيميل موجود');
  const u={id:'u'+Date.now(),name:n,email:e,pass:$('#p').value,phone:$('#ph').value,address:'',role:'customer',follows:[],orders:0};db.users.push(u);save();me=u.id;localStorage.setItem('ekla_me',me);go('home')}
 function logout(){if(FB_ON)fbAuth.signOut();me=null;localStorage.removeItem('ekla_me');cart={rid:null,items:{}};go('home')}
 /* ---------- حسابي ---------- */
 function account(){const u=U();if(!u)return login();const rr=db.restaurants.find(r=>r.ownerId===u.id);
- return `<div class="card"><h3>بياناتي (محفوظة)</h3><label>الاسم</label><input id="n" value="${esc(u.name)}"><label>التليفون</label><input id="ph" value="${esc(u.phone)}"><label>العنوان الحالي</label><input id="ad" value="${esc(u.address)}" placeholder="الشارع، المنطقة، المدينة"><button class="btn s o" onclick="geo()">📍 استخدم موقعي الحالي</button><br><br><button class="btn" onclick="saveProf()">حفظ</button></div>
- <div class="card"><h3>حساب مطعم</h3>${u.role==='admin'?`<button class="btn" onclick="go('admin')">لوحة الأدمن</button>`:
- rr&&rr.verified?`<span class="tag">✓ موثّق</span> <button class="btn" onclick="go('dash')">لوحة تحكم المطعم</button>`:
+ const storeCard=`<div class="card" id="storecard" style="border:2px solid var(--m)"><h3>🏪 حساب مطعم / متجر</h3>${u.role==='admin'?`<button class="btn" onclick="go('admin')">لوحة الأدمن</button>`:
+ rr&&rr.verified?`<span class="tag">✓ موثّق</span> <button class="btn" onclick="go('dash')">لوحة تحكم المطعم</button> <button class="btn o" onclick="go('rest',{id:'${rr.id}'})">شوف بروفايل المطعم</button>`:
  rr?`<p>طلبك قيد المراجعة ⏳ (${esc(rr.name)})</p>`:
- `<label>اسم المطعم</label><input id="rn"><label>تليفون المطعم</label><input id="rp"><button class="btn" onclick="reqRest()">اطلب حساب مطعم</button><p class="muted">الأدمن بيراجع ويوثّق، وبعدها بتظهرلك لوحة التحكم.</p>`}</div>
+ `<p class="muted">عندك مطعم؟ سجّل كتاجر وابدأ تستقبل طلبات.</p><button class="btn" onclick="go('regstore')">سجّل كتاجر</button>`}</div>`;
+ return storeCard+`<div class="card"><h3>بياناتي (محفوظة)</h3><label>الاسم</label><input id="n" value="${esc(u.name)}"><label>التليفون</label><input id="ph" value="${esc(u.phone)}"><label>العنوان الحالي</label><input id="ad" value="${esc(u.address)}" placeholder="الشارع، المنطقة، المدينة"><button class="btn s o" onclick="geo()">📍 استخدم موقعي الحالي</button><br><br><button class="btn" onclick="saveProf()">حفظ</button></div>
  <button class="btn x" onclick="logout()">تسجيل خروج</button>`}
+function regstore(){const u=U();if(!u)return login();if(myRest())return account();
+ return `<div class="card"><h3>🏪 سجّل كتاجر</h3><label>اسم المطعم / المتجر</label><input id="rn"><label>تليفون المطعم</label><input id="rp" type="tel"><button class="btn" onclick="reqRest()">اطلب حساب مطعم</button><p class="muted">الأدمن بيراجع ويوثّق، وبعدها بتظهرلك لوحة التحكم.</p></div>`}
 function saveProf(){const u=U();u.name=$('#n').value;u.phone=$('#ph').value;u.address=$('#ad').value;save();toast('تم الحفظ ✓');render()}
 function geo(){if(!navigator.geolocation)return toast('المتصفح لا يدعم الموقع');navigator.geolocation.getCurrentPosition(p=>{const u=U();u.address=`موقعي (${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`;u.lat=p.coords.latitude;u.lng=p.coords.longitude;save();render()},()=>toast('اسمح بالموقع من المتصفح'))}
-function reqRest(){const n=$('#rn').value.trim();if(!n)return toast('اكتب اسم المطعم');db.restaurants.push({id:'r'+Date.now(),ownerId:me,name:n,phone:$('#rp').value,icon:'🍽️',color:'#e6e6f5',verified:false,menu:[],posts:[]});save();toast('تم إرسال الطلب');render()}
+function reqRest(){const n=$('#rn').value.trim();if(!n)return toast('اكتب اسم المطعم');db.restaurants.push({id:'r'+Date.now(),ownerId:me,name:n,phone:$('#rp').value,icon:'🍽️',color:'#e6e6f5',verified:false,menu:[],posts:[]});save();toast('تم إرسال الطلب');go('account')}
 /* ---------- صفحة مطعم ---------- */
 function rest(){const r=R(view.id),u=U();if(!r)return home();const fol=u&&u.follows.includes(r.id);
- return `<div class="card"><div class="cover" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="row"><h2 class="sp" style="margin:0">${esc(r.name)}</h2><button class="btn s ${fol?'o':''}" onclick="follow('${r.id}')">${fol?'✓ متابَع':'＋ تابع'}</button></div></div>
+ const nf=db.users.filter(x=>(x.follows||[]).includes(r.id)).length;
+ return `<div class="card prof"><div class="cover" style="background:linear-gradient(135deg,${r.color},#ff9a3c);height:110px"></div><div class="av big" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><h2 style="margin:0">${esc(r.name)} ${r.verified?'<span class="tag">✓ موثّق</span>':''}</h2><div class="muted">${esc(r.bio||'')}</div>
+ <div class="stats"><div><b>${nf}</b><span class="muted">متابع</span></div><div><b>${r.menu.length}</b><span class="muted">صنف</span></div><div><b>${r.posts.length}</b><span class="muted">منشور</span></div></div>
+ <button class="btn ${fol?'o':''}" style="width:60%" onclick="follow('${r.id}')">${fol?'✓ متابَع':'＋ تابع'}</button></div>
  <div class="tabs"><button class="btn s ${tab=='menu'?'':'o'}" onclick="tab='menu';render()">المنيو</button><button class="btn s ${tab=='offers'?'':'o'}" onclick="tab='offers';render()">العروض والجديد</button></div>
  ${tab=='offers'?(r.posts.map(p=>`<div class="card">${esc(p.text)}<div class="muted">${new Date(p.ts).toLocaleString('ar-EG')}</div></div>`).join('')||'<div class="card muted">لا يوجد عروض</div>'):
  r.menu.map(d=>`<div class="card dish"><div class="im" ${bg(d.img)}>${d.img?'':d.icon||'🍽️'}</div><div class="sp"><b>${esc(d.name)}</b><div class="muted">${esc(d.desc)}</div><div class="price">${d.price} ج</div></div><button class="btn s" onclick="add('${r.id}','${d.id}')">＋</button></div>`).join('')||'<div class="card muted">المنيو فاضي</div>'}`}
