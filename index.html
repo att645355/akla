@@ -75,6 +75,13 @@ svg.map{width:100%;border-radius:12px;background:#e7f1e4}
 .st2{display:flex;justify-content:center;margin:10px 0 4px}.st2>div{padding:0 20px;border-inline-start:1px solid #eee}.st2>div:first-child{border:0}.st2 b{display:block;font-size:17px}.st2 span{font-size:12px;color:#888}
 .lr{display:flex;align-items:center;justify-content:space-between;padding:13px 4px;border-bottom:1px solid #f0f0f0;cursor:pointer;font-size:15px}.lr:last-child{border:0}.lr i{font-style:normal;color:#bbb;font-size:20px}
 .lo{display:block;text-align:center;color:#c0392b;font-size:14px;padding:14px;cursor:pointer}
+select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fff;margin:4px 0}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0;padding:12px;border:2px dashed var(--m);border-radius:12px;font-size:16px;font-weight:bold;color:var(--m)}.chk input{width:22px;height:22px;margin:0}
+.task{border-inline-start:5px solid var(--m)}.task.nw{border-inline-start-color:#e1306c;background:#fff6f9}
+.cn{position:fixed;top:70px;left:50%;transform:translateX(-50%);width:min(92%,420px);background:#1d1d27;color:#fff;padding:12px 16px;border-radius:14px;z-index:99;box-shadow:0 6px 24px #0006;cursor:pointer;animation:pop .3s}@keyframes pop{from{transform:translate(-50%,-20px);opacity:0}}
+.mapbox{height:280px;border-radius:12px;overflow:hidden;position:relative;background:#e8e8ee;margin:8px 0}.mapbox .wt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:500;background:#fffc;font-size:15px;pointer-events:none}
+.mk{font-size:28px;line-height:34px;text-align:center;filter:drop-shadow(0 2px 3px #0005)}
+.cw{display:flex;align-items:center;gap:10px;background:#f4f9ff;border-radius:12px;padding:10px}
 .ofs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 0 12px;padding:2px}.ofs::-webkit-scrollbar{display:none}
 .of{flex:none;width:88%;scroll-snap-align:center;border-radius:18px;padding:16px 18px;color:#fff;min-height:130px;position:relative;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px #0002}
 .oft{font-size:14px;opacity:.95;font-weight:bold}.ofx{font-size:20px;font-weight:800;margin:6px 0 10px;max-width:68%;line-height:1.35}.ofb{background:#fff;color:#333;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:bold}.ofe{position:absolute;left:10px;bottom:-14px;font-size:84px;opacity:.9}
@@ -83,7 +90,7 @@ svg.map{width:100%;border-radius:12px;background:#e7f1e4}
 .di{height:92px;border-radius:12px;background:#ffe9dc;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden}.dt{position:absolute;top:5px;right:5px;background:#e1306c;color:#fff;font-size:10px;font-weight:bold;border-radius:10px;padding:2px 7px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dn{font-weight:700;font-size:14px;margin:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drn{font-size:11px;color:#888;margin:0 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dc .row{margin:0 2px}.dc .btn.s{padding:3px 12px;border-radius:10px}
 .rcv{height:74px;border-radius:12px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:40px}
-</style></head><body>
+</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head><body>
 <header><h1 onclick="go('home')">🍽️ أكلة</h1><span id="hb"></span></header>
 <main id="app"></main><div id="bar"></div>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
@@ -129,21 +136,26 @@ function checkU(v,selfId){if(!/^[a-z0-9_.]{3,20}$/.test(v)){toast('اليوزر 
  if(db.users.some(x=>x.username===v&&x.id!==selfId)||db.restaurants.some(x=>x.username===v&&x.id!==selfId)){toast('اليوزر ده مستخدم، جرب غيره');return false}return true}
 const myRest=()=>db.restaurants.find(r=>r.ownerId===me);
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext;beep.ctx=beep.ctx||new A();const c=beep.ctx;if(c.state==='suspended')c.resume();const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.35,c.currentTime);o.start();o.frequency.exponentialRampToValueAtTime(1320,c.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.7);o.stop(c.currentTime+.7)}catch(e){}}
-let seenOrders=null;
-function checkNewOrders(){const ids=new Set(db.orders.map(o=>o.id));if(seenOrders===null){seenOrders=ids;return}
- const fresh=db.orders.filter(o=>!seenOrders.has(o.id));seenOrders=ids;const r=myRest();
- if(r&&fresh.some(o=>o.rid===r.id)){beep();setTimeout(beep,750);toast('🔔 طلب جديد عندك!')}}
+let seenOrders=null,seenAsg=null,seenJ=null;
+function checkNewOrders(){const ids=new Set(db.orders.map(o=>o.id)),ak=new Set(db.orders.filter(o=>o.cid).map(o=>o.id+'|'+o.cid+'|'+o.cts)),jk=new Set((db.joins||[]).map(j=>j.id+'|'+j.st));
+ if(seenOrders===null){seenOrders=ids;seenAsg=ak;seenJ=jk;return}
+ const fresh=db.orders.filter(o=>!seenOrders.has(o.id)),fa=db.orders.filter(o=>o.cid===me&&!seenAsg.has(o.id+'|'+o.cid+'|'+o.cts)),fj=(db.joins||[]).filter(j=>!seenJ.has(j.id+'|'+j.st));seenOrders=ids;seenAsg=ak;seenJ=jk;const r=myRest();
+ if(r&&fresh.some(o=>o.rid===r.id)){beep();setTimeout(beep,750);toast('🔔 طلب جديد عندك!')}
+ if(fa.length){beep();setTimeout(beep,600);setTimeout(beep,1200);cnote(fa[0])}
+ if(r&&fj.some(j=>j.rid===r.id&&j.st==='pending')){beep();toast('🛵 طلب انضمام مندوب جديد')}
+ const mj=fj.find(j=>j.uid===me&&j.st!=='pending');if(mj)toast(mj.st==='ok'?'✅ المطعم قبلك كمندوب':'❌ المطعم رفض الطلب')}
+function cnote(o){const r=R(o.rid)||{};const e=document.createElement('div');e.className='cn';e.innerHTML=`<b>🛵 طلب جديد ليك!</b><div>🍴 ${esc(r.name||'')} ← 📍 ${esc(o.addr)}</div><div class="muted" style="color:#bbb">اضغط لفتح المهام</div>`;e.onclick=()=>{e.remove();go('courier')};document.body.appendChild(e);setTimeout(()=>e.remove(),15000);try{if(window.Notification&&Notification.permission==='granted')new Notification('🛵 طلب جديد من '+(r.name||''),{body:o.addr})}catch(x){}}
 function go(n,p){imgData=null;view={n,...p};render();window.scrollTo(0,0)}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bg=i=>i?`style="background-image:url(${i})"`:'';
 function render(){db.users.forEach(x=>{if(x.follows)x.follows=x.follows.filter(i=>{const q=R(i);return !(q&&q.ownerId===x.id)})});
- db=load();const u=U();
+ db=load();if(!db.joins)db.joins=[];const u=U();if(u&&u.role==='courier'&&!landed&&view.n==='home'){landed=true;view={n:'courier'}}
  $('#hb').innerHTML=u?`<button onclick="go('account')">👤 ${esc(u.name)}</button>`:`<button onclick="go('login')">دخول</button>`;
- const f={uprof,regstore,home,login,signup,rest,cartv,account,track,orders,dash,admin}[view.n]||home;
- $('#app').innerHTML=f();
+ const f={courier,uprof,regstore,home,login,signup,rest,cartv,account,track,orders,dash,admin}[view.n]||home;
+ $('#app').innerHTML=f();gpsSync();if(view.n==='track')mountMap();
  const n=Object.values(cart.items).reduce((a,b)=>a+b.q,0);
- $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:`<div class="bar" style="justify-content:space-around"><a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('orders')">📦 طلباتي</a><a onclick="go('account')">👤 حسابي</a>${me&&!myRest()&&U()&&U().role!=='admin'?`<a onclick="go('regstore')" style="color:var(--m);font-weight:bold">🏪 متجر</a>`:''}</div>`;
+ $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:`<div class="bar" style="justify-content:space-around"><a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('orders')">📦 طلباتي</a><a onclick="go('account')">👤 حسابي</a>${U()&&U().role==='courier'?`<a onclick="go('courier')" style="color:var(--m);font-weight:bold">🛵 مهامي</a>`:me&&!myRest()&&U()&&U().role!=='admin'?`<a onclick="go('regstore')" style="color:var(--m);font-weight:bold">🏪 متجر</a>`:''}</div>`;
 }
 /* ---------- الرئيسية ---------- */
 const nz=t=>String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
@@ -167,7 +179,7 @@ function home0(){const u=U(),vs=db.restaurants.filter(r=>r.verified);
  const feedRs=u?vs.filter(r=>u.follows.includes(r.id)):[];
  const posts=vs.flatMap(r=>r.posts.map(p=>({...p,r}))).sort((a,b)=>b.ts-a.ts).filter(p=>!u||!feedRs.length||u.follows.includes(p.r.id));
  return `<div class="card"><b>📍 التوصيل إلى:</b> ${esc(U()?.address||'سجّل دخولك وحدد عنوانك')}</div>
- ${u&&u.role!=='admin'&&!myRest()?`<div class="banner"><b style="font-size:18px">🏪 عندك مطعم أو محل؟</b><div>سجّل كتاجر وابدأ تستقبل طلبات</div><button class="btn" onclick="go('regstore')">سجّل كتاجر</button></div>`:''}
+ ${u&&u.role!=='admin'&&u.role!=='courier'&&!myRest()?`<div class="banner"><b style="font-size:18px">🏪 عندك مطعم أو محل؟</b><div>سجّل كتاجر وابدأ تستقبل طلبات</div><button class="btn" onclick="go('regstore')">سجّل كتاجر</button></div>`:''}
  ${u&&!u.username?`<div class="card" style="border:2px dashed var(--m)" onclick="go('account')"><b>✨ اعمل اسم مستخدم (@username)</b><div class="muted">اضغط هنا واختار اسم مستخدم خاص بيك</div></div>`:''}
  <div class="stories">${vs.map(r=>`<div class="sty" onclick="go('rest',{id:'${r.id}'})"><div class="av ${actSt(r).length?'ring':''}" ${actSt(r).length?`onclick="event.stopPropagation();openStory('r','${r.id}',1)"`:''} ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}${isOwn(r)?'':`<span class="pl ${u&&u.follows.includes(r.id)?'on':''}" onclick="event.stopPropagation();follow('${r.id}')">${u&&u.follows.includes(r.id)?'✓':'+'}</span>`}</div><small onclick="event.stopPropagation();go('rest',{id:'${r.id}'})">${esc(r.name)}${bd(r)}<br><span style="color:#888">${db.users.filter(x=>(x.follows||[]).includes(r.id)).length} متابع</span></small></div>`).join('')}</div>
  ${offSlide(vs)}
@@ -192,17 +204,17 @@ function login(){return `<div class="card"><h3>تسجيل الدخول</h3><labe
 function doLogin(){const e=$('#e').value.trim().toLowerCase(),p=$('#p').value;
  if(FB_ON){fbAuth.signInWithEmailAndPassword(e,p).then(()=>go('home')).catch(()=>toast('بيانات غلط'));return}
  const u=db.users.find(x=>x.email===e&&x.pass===p);if(!u)return toast('بيانات غلط');me=u.id;localStorage.setItem('ekla_me',me);go('home')}
-function signup(){return `<div class="card"><h3>حساب جديد</h3><label>الاسم</label><input id="n"><label>اسم المستخدم (يوزر) - إنجليزي</label><input id="us" dir="ltr" placeholder="مثال: ahmed_22" autocapitalize="none"><label>الإيميل</label><input id="e" type="email"><label>الباسورد (6 أحرف على الأقل)</label><input id="p" type="password"><label>رقم التليفون</label><input id="ph" type="tel"><button class="btn" onclick="doSignup()">إنشاء حساب</button></div>`}
-function doSignup(){const e=$('#e').value.trim().toLowerCase(),n=$('#n').value.trim();if(!n||!e||$('#p').value.length<6)return toast('كمل البيانات');const us=cleanU($('#us').value);if(!checkU(us,null))return;
- if(FB_ON){fbAuth.createUserWithEmailAndPassword(e,$('#p').value).then(c=>{let x=db.users.find(y=>y.id===c.user.uid);if(!x){x={id:c.user.uid,email:e,address:'',role:e===ADMIN_EMAIL?'admin':'customer',follows:[],orders:0};db.users.push(x)}x.name=n;x.username=us;x.phone=$('#ph').value;save();go('home')}).catch(er=>toast(er&&er.code==='auth/email-already-in-use'?'الإيميل موجود':'حصل خطأ، جرب تاني'));return}
+function signup(){return `<div class="card"><h3>حساب جديد</h3><label>الاسم</label><input id="n"><label>اسم المستخدم (يوزر) - إنجليزي</label><input id="us" dir="ltr" placeholder="مثال: ahmed_22" autocapitalize="none"><label>الإيميل</label><input id="e" type="email"><label>الباسورد (6 أحرف على الأقل)</label><input id="p" type="password"><label>رقم التليفون</label><input id="ph" type="tel"><label class="chk"><input type="checkbox" id="cr"> 🛵 أنا مندوب توصيل (عايز أشتغل مع مطعم)</label><button class="btn" onclick="doSignup()">إنشاء حساب</button></div>`}
+function doSignup(){const e=$('#e').value.trim().toLowerCase(),n=$('#n').value.trim();if(!n||!e||$('#p').value.length<6)return toast('كمل البيانات');const us=cleanU($('#us').value);if(!checkU(us,null))return;const cr=!!($('#cr')&&$('#cr').checked);
+ if(FB_ON){fbAuth.createUserWithEmailAndPassword(e,$('#p').value).then(c=>{let x=db.users.find(y=>y.id===c.user.uid);if(!x){x={id:c.user.uid,email:e,address:'',role:e===ADMIN_EMAIL?'admin':(cr?'courier':'customer'),follows:[],orders:0};db.users.push(x)}x.name=n;x.username=us;x.phone=$('#ph').value;save();go('home')}).catch(er=>toast(er&&er.code==='auth/email-already-in-use'?'الإيميل موجود':'حصل خطأ، جرب تاني'));return}
  if(db.users.some(u=>u.email===e))return toast('الإيميل موجود');
- const u={id:'u'+Date.now(),name:n,username:us,email:e,pass:$('#p').value,phone:$('#ph').value,address:'',role:'customer',follows:[],orders:0};db.users.push(u);save();me=u.id;localStorage.setItem('ekla_me',me);go('home')}
-function logout(){if(FB_ON)fbAuth.signOut();me=null;localStorage.removeItem('ekla_me');cart={rid:null,items:{}};go('home')}
+ const u={id:'u'+Date.now(),name:n,username:us,email:e,pass:$('#p').value,phone:$('#ph').value,address:'',role:cr?'courier':'customer',follows:[],orders:0};db.users.push(u);save();me=u.id;localStorage.setItem('ekla_me',me);go('home')}
+let landed=false;function logout(){landed=false;if(FB_ON)fbAuth.signOut();me=null;localStorage.removeItem('ekla_me');cart={rid:null,items:{}};go('home')}
 /* ---------- حسابي ---------- */
 let acEdit=false;
 const stat2=a=>`<div class="st2">${a.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
 function account(){const u=U();if(!u)return login();const rr=db.restaurants.find(r=>r.ownerId===u.id);const eo=acEdit||!u.username;
- const rows=u.role==='admin'?`<div class="lr" onclick="go('admin')"><span>👑 لوحة الأدمن</span><i>‹</i></div>`:
+ const rows=u.role==='courier'?`<div class="lr" onclick="go('courier')"><span>🛵 مهامي ومطاعمي</span><i>‹</i></div>`:u.role==='admin'?`<div class="lr" onclick="go('admin')"><span>👑 لوحة الأدمن</span><i>‹</i></div>`:
  rr&&rr.verified?`<div class="lr" onclick="go('rest',{id:'${rr.id}'})"><span>🏪 ${esc(rr.name)} ${bd(rr)}</span><i>‹</i></div><div class="lr" onclick="go('dash')"><span>📊 لوحة تحكم المطعم</span><i>‹</i></div>`:
  rr?`<div class="lr"><span>⏳ طلب المطعم قيد المراجعة (${esc(rr.name)})</span></div>`:
  `<div class="lr" onclick="go('regstore')"><span>🏪 سجّل مطعمك كتاجر</span><i>‹</i></div>`;
@@ -225,7 +237,7 @@ function rest(){const r=R(view.id),u=U();if(!r)return home();const fol=u&&u.foll
  ${tab=='fol'?`<div class="card">${db.users.filter(x=>(x.follows||[]).includes(r.id)).map(x=>`<div class="ur" onclick="go('uprof',{id:'${x.id}'})">${avatar(x,'sm')}<div class="sp"><b>${esc(x.name)}</b><div class="un">${uname(x)}</div></div></div>`).join('')||'<div class="muted">لسه مفيش متابعين</div>'}</div>`:tab=='offers'?(r.posts.map(p=>`<div class="card">${esc(p.text)}<div class="muted">${new Date(p.ts).toLocaleString('ar-EG')}</div></div>`).join('')||'<div class="card muted">لا يوجد عروض</div>'):
  r.menu.map(d=>`<div class="card dish"><div class="im" ${bg(d.img)}>${d.img?'':d.icon||'🍽️'}</div><div class="sp"><b>${esc(d.name)}</b><div class="muted">${esc(d.desc)}</div><div class="price">${d.price} ج</div></div><button class="btn s" onclick="add('${r.id}','${d.id}')">＋</button></div>`).join('')||'<div class="card muted">المنيو فاضي</div>'}`}
 function uprof(){const x=db.users.find(y=>y.id===view.id)||U();if(!x)return home();const fl=(x.follows||[]).map(R).filter(Boolean),mine=x.id===me,rr=db.restaurants.find(r=>r.ownerId===x.id&&r.verified),hs=actSt(x).length;
- return `<div class="card prof ph"><div class="cover" style="background:linear-gradient(135deg,#ff9a3c,#ff5a1f);height:84px"></div>${mine?`<button class="ei" title="تعديل" onclick="acEdit=true;go('account')">✏️</button>`:''}<div class="av big ${hs?'ring':''}" ${hs?`onclick="openStory('u','${x.id}')"`:''} ${bg(x.img)} style="background-color:#ffe0cc">${x.img?'':esc((x.name||'؟').trim().charAt(0))}${mine?`<span class="plus" onclick="event.stopPropagation();openComposer('u')">+</span>`:''}</div><div class="nm">${esc(x.name)}</div><div class="un">${x.username?uname(x):''}</div>${rr?`<div style="margin-top:6px"><span class="tag" onclick="go('rest',{id:'${rr.id}'})">🏪 صاحب ${esc(rr.name)}</span></div>`:''}
+ return `<div class="card prof ph"><div class="cover" style="background:linear-gradient(135deg,#ff9a3c,#ff5a1f);height:84px"></div>${mine?`<button class="ei" title="تعديل" onclick="acEdit=true;go('account')">✏️</button>`:''}<div class="av big ${hs?'ring':''}" ${hs?`onclick="openStory('u','${x.id}')"`:''} ${bg(x.img)} style="background-color:#ffe0cc">${x.img?'':esc((x.name||'؟').trim().charAt(0))}${mine?`<span class="plus" onclick="event.stopPropagation();openComposer('u')">+</span>`:''}</div><div class="nm">${esc(x.name)}</div><div class="un">${x.username?uname(x):''}</div>${x.role==='courier'?`<div style="margin-top:6px"><span class="tag">🛵 مندوب توصيل</span></div>`:''}${rr?`<div style="margin-top:6px"><span class="tag" onclick="go('rest',{id:'${rr.id}'})">🏪 صاحب ${esc(rr.name)}</span></div>`:''}
  ${stat2([[fl.length,'بيتابع'],[x.orders||0,'طلب']])}</div>
  <h3>بيتابع (${fl.length})</h3>${fl.length?`<div class="card"><div class="chips">${fl.map(r=>`<div class="sty" onclick="go('rest',{id:'${r.id}'})">${avatar(r)}<small>${esc(r.name)}<br><span class="un">${uname(r)}</span></small></div>`).join('')}</div></div>`:'<div class="card muted">لسه مبيتابعش حد</div>'}`}
 const VB='M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z',VC='M9.13 17.34l-3.7-3.7 1.4-1.4 2.3 2.3 6.1-6.7 1.5 1.35z';
@@ -288,14 +300,14 @@ function cartv(){const ids=Object.keys(cart.items);if(!ids.length)return '<div c
 function applyC(){const c=$('#cp').value.trim().toUpperCase();if(!COUPONS[c])return toast('كوبون غير صحيح');if(sub()<COUPONS[c].min)return toast('أقل طلب '+COUPONS[c].min+' ج');coupon=c;toast('تم تطبيق الكوبون ✓');render()}
 function geoCart(){geo();setTimeout(()=>{db=load();$('#ad')&&($('#ad').value=U().address)},1500)}
 function place(){const u=U();if(!u)return go('login');const ad=$('#ad').value.trim();if(!ad)return toast('اكتب العنوان');u.address=ad;const c=calc();
- const o={id:'o'+Date.now(),uid:u.id,uname:u.name,phone:u.phone,rid:cart.rid,items:Object.values(cart.items),addr:ad,total:c.total,status:'placed',ts:Date.now(),outAt:null};db.orders.push(o);u.orders++;save();cart={rid:null,items:{}};coupon=null;go('track',{id:o.id})}
+ const o={id:'o'+Date.now(),uid:u.id,uname:u.name,phone:u.phone,rid:cart.rid,items:Object.values(cart.items),addr:ad,total:c.total,status:'placed',ts:Date.now(),outAt:null,lat:/^موقعي/.test(ad)?u.lat||null:null,lng:/^موقعي/.test(ad)?u.lng||null:null};db.orders.push(o);u.orders++;save();cart={rid:null,items:{}};coupon=null;go('track',{id:o.id})}
 /* ---------- تتبع ---------- */
 function track(){const o=db.orders.find(x=>x.id===view.id);if(!o)return orders();const r=R(o.rid),i=STEPS.findIndex(s=>s[0]===o.status);
  let p=o.status==='done'?1:o.status==='out'?Math.min(1,(Date.now()-o.outAt)/60000):0;const x=50+(280-50)*p,y=140-(140-50)*p;
  return `<div class="card"><h3>طلبك من ${esc(r.name)}</h3><div class="steps">${STEPS.map((s,k)=>`<div class="st ${k<=i?'on':''}"><b>${k<=i?'✓':k+1}</b>${s[1]}</div>`).join('')}</div>
- <svg class="map" viewBox="0 0 340 190"><path d="M50 140 Q 160 150 200 90 T 280 50" stroke="#fff" stroke-width="10" fill="none"/><path d="M50 140 Q 160 150 200 90 T 280 50" stroke="#aaa" stroke-width="2" stroke-dasharray="6 6" fill="none"/><text x="38" y="165" font-size="22">${r.icon}</text><text x="272" y="42" font-size="22">🏠</text>
+ ${o.cid?courierBox(o):`<svg class="map" viewBox="0 0 340 190"><path d="M50 140 Q 160 150 200 90 T 280 50" stroke="#fff" stroke-width="10" fill="none"/><path d="M50 140 Q 160 150 200 90 T 280 50" stroke="#aaa" stroke-width="2" stroke-dasharray="6 6" fill="none"/><text x="38" y="165" font-size="22">${r.icon}</text><text x="272" y="42" font-size="22">🏠</text>
  ${o.status==='out'||o.status==='done'?`<g transform="translate(${motor(p)})"><text font-size="26" text-anchor="middle">🛵</text></g>`:''}</svg>
- <p class="muted">${o.status==='out'?'المندوب في الطريق إليك (تتبّع تجريبي - الـ GPS الحقيقي بيتربط مع تطبيق المندوب لاحقًا)':'خريطة التتبّع هتتحرك لما الطلب يخرج مع المندوب'}</p>
+ <p class="muted">${o.status==='out'?'المندوب في الطريق إليك':'خريطة التتبّع هتتحرك لما الطلب يخرج مع المندوب'}</p>`}
  <div>الإجمالي: <b class="price">${o.total.toFixed(2)} ج</b> · ${o.items.map(i=>i.n+' ×'+i.q).join('، ')}</div></div>`}
 function motor(p){const t=p,pts=[[50,140],[200,90],[280,50]];const a=t<.5?pts[0]:pts[1],b=t<.5?pts[1]:pts[2],k=t<.5?t*2:(t-.5)*2;return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k].join(',')}
 setInterval(()=>{if(view.n==='track')render()},3000);window.addEventListener('storage',()=>{db=load();checkNewOrders();render()});
@@ -304,8 +316,9 @@ function orders(){const u=U();if(!u)return login();const os=db.orders.filter(o=>
 let dtab='orders',imgData=null;
 function dash(){const r=myRest();if(!r||!r.verified)return '<div class="card">مفيش مطعم موثّق على حسابك</div>';
  const os=db.orders.filter(o=>o.rid===r.id).reverse();
- return `<h2>${r.icon} ${esc(r.name)} - لوحة التحكم</h2><div class="tabs">${[['orders','الطلبات'],['menu','المنيو'],['post','عرض/خبر'],['story','ستوري'],['prof','الملف']].map(t=>`<button class="btn s ${dtab==t[0]?'':'o'}" onclick="dtab='${t[0]}';imgData=null;render()">${t[1]}</button>`).join('')}</div>`+
- (dtab=='orders'?(os.map(o=>`<div class="card"><b>${ul(o.uid,esc(o.uname))}</b> · ${esc(o.phone||'')}<div class="muted">${esc(o.addr)}</div><div>${o.items.map(i=>i.n+' ×'+i.q).join('، ')}</div><div class="price">${o.total.toFixed(2)} ج</div><span class="tag">${STEPS.find(s=>s[0]===o.status)[1]}</span> ${o.status=='placed'?`<button class="btn s" onclick="setSt('${o.id}','prep')">قيد التحضير</button>`:o.status=='prep'?`<button class="btn s g" onclick="setSt('${o.id}','out')">خرج مع المندوب</button>`:o.status=='out'?`<button class="btn s g" onclick="setSt('${o.id}','done')">تم التسليم</button>`:''}</div>`).join('')||'<div class="card muted">مفيش طلبات لسه</div>'):
+ return `<h2>${r.icon} ${esc(r.name)} - لوحة التحكم</h2><div class="tabs">${[['orders','الطلبات'],['menu','المنيو'],['post','عرض/خبر'],['crew','🛵 المندوبين'+(db.joins.filter(j=>j.rid===r.id&&j.st==='pending').length?' ('+db.joins.filter(j=>j.rid===r.id&&j.st==='pending').length+')':'')],['story','ستوري'],['prof','الملف']].map(t=>`<button class="btn s ${dtab==t[0]?'':'o'}" onclick="dtab='${t[0]}';imgData=null;render()">${t[1]}</button>`).join('')}</div>`+
+ (dtab=='orders'?(os.map(o=>`<div class="card"><b>${ul(o.uid,esc(o.uname))}</b> · ${esc(o.phone||'')}<div class="muted">${esc(o.addr)}</div><div>${o.items.map(i=>i.n+' ×'+i.q).join('، ')}</div><div class="price">${o.total.toFixed(2)} ج</div><span class="tag">${STEPS.find(s=>s[0]===o.status)[1]}</span> ${o.status=='placed'?`<button class="btn s" onclick="setSt('${o.id}','prep')">قيد التحضير</button>`:o.status=='prep'?`<button class="btn s g" onclick="setSt('${o.id}','out')">خرج مع المندوب</button>`:o.status=='out'?`<button class="btn s g" onclick="setSt('${o.id}','done')">تم التسليم</button>`:''}${asgnUI(o,r)}</div>`).join('')||'<div class="card muted">مفيش طلبات لسه</div>'):
+ dtab=='crew'?crewTab(r):
  dtab=='menu'?`<div class="card"><h3>أضف أكلة</h3><label>الاسم</label><input id="dn"><label>السعر (ج)</label><input id="dp" type="number"><label>الوصف</label><input id="dd"><label>صورة (من التابلت)</label><input id="df" type="file" accept="image/*" onchange="pick(this,'d')"><button class="btn" onclick="addDish()">إضافة</button></div>`+r.menu.map(d=>`<div class="card dish"><div class="im" ${bg(d.img)}>${d.img?'':d.icon||'🍽️'}</div><div class="sp"><b>${esc(d.name)}</b> <span class="price">${d.price} ج</span></div><button class="btn s x" onclick="delDish('${d.id}')">حذف</button></div>`).join(''):
  dtab=='story'?storyPanel(r):
  dtab=='post'?`<div class="card"><h3>انشر عرض أو خبر</h3><textarea id="pt" rows="3" placeholder="مثال: خصم 20% على الوجبات اليوم"></textarea><button class="btn" onclick="addPost()">نشر</button></div>`+r.posts.map(p=>`<div class="card">${esc(p.text)}</div>`).join(''):
@@ -322,9 +335,69 @@ let atab='req';
 function admin(){if(U()?.role!=='admin')return home();const p=db.restaurants.filter(r=>!r.verified);
  return `<h2>👑 لوحة تحكم المالك</h2><div class="tabs">${[['req','طلبات الانضمام'],['users','الحسابات'],['data','البيانات']].map(t=>`<button class="btn s ${atab==t[0]?'':'o'}" onclick="atab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+
  (atab=='req'?(p.map(r=>`<div class="card"><b>${rl(r,esc(r.name))}</b><div class="muted">${esc(r.phone||'')} · ${ul(r.ownerId,esc(db.users.find(u=>u.id===r.ownerId)?.email||''))}</div><button class="btn s g" onclick="verify('${r.id}',1)">✓ توثيق وقبول</button> <button class="btn s x" onclick="verify('${r.id}',0)">رفض</button></div>`).join('')||'<div class="card muted">مفيش طلبات انضمام جديدة</div>'):
- atab=='users'?db.users.map(u=>`<div class="card"><b>${ul(u.id,esc(u.name))}</b> <span class="un">${uname(u)}</span> <span class="tag">${u.role==='admin'?'مالك التطبيق':'عميل'}</span><div class="muted">${esc(u.email||'')} · ${esc(u.phone||'بدون تليفون')}</div><div class="muted">طلبات: ${u.orders||0} · بيتابع: ${(u.follows||[]).length} مطعم${myRestBy(u)?' · صاحب مطعم: '+esc(myRestBy(u).name):''}</div></div>`).join(''):
+ atab=='users'?db.users.map(u=>`<div class="card"><b>${ul(u.id,esc(u.name))}</b> <span class="un">${uname(u)}</span> <span class="tag">${u.role==='admin'?'مالك التطبيق':u.role==='courier'?'🛵 مندوب':'عميل'}</span><div class="muted">${esc(u.email||'')} · ${esc(u.phone||'بدون تليفون')}</div><div class="muted">طلبات: ${u.orders||0} · بيتابع: ${(u.follows||[]).length} مطعم${myRestBy(u)?' · صاحب مطعم: '+esc(myRestBy(u).name):''}</div></div>`).join(''):
  `<div class="card"><h3>الإجمالي</h3><div>👥 مستخدمين: <b>${db.users.length}</b> · 🍽️ مطاعم موثقة: <b>${db.restaurants.filter(r=>r.verified).length}</b> · 🧾 طلبات: <b>${db.orders.length}</b></div><div class="price" style="margin-top:6px">مبيعات كلية: ${db.orders.reduce((a,o)=>a+o.total,0).toFixed(2)} ج</div></div>`+db.restaurants.filter(r=>r.verified).map(r=>{const os=db.orders.filter(o=>o.rid===r.id);return `<div class="card"><b>${rl(r,r.icon+' '+esc(r.name))}</b>${bd(r)} <button class="btn s ${r.guaranteed?'':'o'}" style="float:left" onclick="guar('${r.id}')">${r.guaranteed?'🔵 مضمون 100% (شيله)':'🔵 اجعله مضمون 100%'}</button><div class="muted">طلبات: ${os.length} · مبيعات: ${os.reduce((a,o)=>a+o.total,0).toFixed(2)} ج · أصناف بالمنيو: ${r.menu.length} · المالك: ${esc(db.users.find(u=>u.id===r.ownerId)?.email||'—')}</div></div>`}).join(''))}
 const myRestBy=u=>db.restaurants.find(r=>r.ownerId===u.id);
 function verify(id,ok){if(ok)R(id).verified=true;else db.restaurants=db.restaurants.filter(r=>r.id!==id);save();render()}
+/* ---------- المندوبين ---------- */
+const wu=id=>db.users.find(u=>u.id===id)||{name:'؟'};
+const accW=rid=>db.joins.filter(j=>j.rid===rid&&j.st==='ok').map(j=>db.users.find(u=>u.id===j.uid)).filter(Boolean);
+const asgnUI=(o,r)=>{if(o.status==='done')return o.cid?`<div class="muted">🛵 ${esc(wu(o.cid).name)}</div>`:'';const ws=accW(r.id);if(!ws.length)return `<div class="muted" style="margin-top:6px">🛵 مفيش مندوبين لسه - ضيفهم من تاب المندوبين</div>`;
+ return `<div class="row" style="margin-top:8px">${o.cid?`<span class="tag">🛵 ${esc(wu(o.cid).name)}</span>`:''}<select id="as_${o.id}" style="margin:0;flex:1">${ws.map(w=>`<option value="${w.id}" ${o.cid===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select><button class="btn s" onclick="assign('${o.id}')">${o.cid?'تغيير':'🛵 عيّن مندوب'}</button></div>`};
+function assign(id){const o=db.orders.find(x=>x.id===id),e=document.getElementById('as_'+id);if(!o||!e||!e.value)return;o.cid=e.value;o.cts=Date.now();save();toast('تم تعيين المندوب ✓');render()}
+function crewTab(r){const pend=db.joins.filter(j=>j.rid===r.id&&j.st==='pending'),acc=accW(r.id);
+ const row=(w,btn)=>`<div class="ur" onclick="go('uprof',{id:'${w.id}'})">${avatar(w,'sm')}<div class="sp"><b>${esc(w.name)}</b><div class="muted">📞 ${esc(w.phone||'-')}</div></div>${btn}</div>`;
+ return `<div class="card"><h3 style="margin-top:0">📥 طلبات انضمام (${pend.length})</h3>${pend.map(j=>row(wu(j.uid),`<button class="btn s g" onclick="event.stopPropagation();jreq('${j.id}',1)">قبول</button> <button class="btn s x" onclick="event.stopPropagation();jreq('${j.id}',0)">رفض</button>`)).join('')||'<div class="muted">مفيش طلبات جديدة</div>'}</div>
+ <div class="card"><h3 style="margin-top:0">🛵 مندوبينك (${acc.length})</h3>${acc.map(w=>row(w,`<button class="btn s x" onclick="event.stopPropagation();jdel('${w.id}')">شيله</button>`)).join('')||'<div class="muted">لسه معندكش مندوبين. المندوب بيدوّر على مطعمك ويبعتلك طلب انضمام.</div>'}</div>`}
+function jreq(id,ok){const j=db.joins.find(x=>x.id===id);if(!j)return;j.st=ok?'ok':'no';save();render()}
+function jdel(uid){const r=myRest();db.joins=db.joins.filter(j=>!(j.rid===r.id&&j.uid===uid));db.orders.forEach(o=>{if(o.rid===r.id&&o.cid===uid&&o.status!=='done'){o.cid=null;o.cts=null}});save();render()}
+let ctab='tasks',cq='';
+function reqJoin(rid){const u=U();if(!u||u.role!=='courier')return;db.joins=db.joins.filter(j=>!(j.uid===u.id&&j.rid===rid));db.joins.push({id:'j'+Date.now(),uid:u.id,rid,st:'pending',ts:Date.now()});save();toast('اتبعت الطلب للمطعم ✓');render()}
+function cplaces(){const u=U(),q=nz(cq);return db.restaurants.filter(r=>r.verified&&(!q||nz(r.name).includes(q)||nz(r.username).includes(q.replace(/^@/,'')))).map(r=>{const j=db.joins.find(x=>x.uid===u.id&&x.rid===r.id);
+ const st=!j?`<button class="btn s" onclick="reqJoin('${r.id}')">اطلب الانضمام</button>`:j.st==='pending'?'<span class="tag">⏳ بانتظار رد المطعم</span>':j.st==='ok'?'<span class="tag" style="background:#dcfce7;color:#166534">✓ بتشتغل هنا</span>':`<button class="btn s o" onclick="reqJoin('${r.id}')">اترفض - جرّب تاني</button>`;
+ return `<div class="sr"><div class="av sm" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="sp"><b>${esc(r.name)}${bd(r)}</b><div class="un">${r.username?uname(r):''}</div></div>${st}</div>`}).join('')||'<div class="muted" style="text-align:center">مفيش مطعم بالاسم ده</div>'}
+function cs(v){cq=v;const e=document.getElementById('cpl');if(e)e.innerHTML=cplaces()}
+function pickup(id){const o=db.orders.find(x=>x.id===id);if(!o)return;o.status='out';o.outAt=Date.now();save();toast('بدأت التوصيل 🛵 موقعك بيتشارك مع العميل');render()}
+function deliver(id){const o=db.orders.find(x=>x.id===id);if(!o)return;o.status='done';o.doneAt=Date.now();save();toast('تم التسليم ✓ شكرًا يا بطل');render()}
+function ask(){try{Notification.requestPermission().then(()=>render())}catch(e){toast('المتصفح مش بيدعم الإشعارات')}}
+function courier(){const u=U();if(!u)return login();if(u.role!=='courier')return home();
+ const mine=db.orders.filter(o=>o.cid===u.id).reverse(),act=mine.filter(o=>o.status!=='done'),dn=mine.filter(o=>o.status==='done');
+ const ac=db.joins.filter(j=>j.uid===u.id&&j.st==='ok').length,live=act.some(o=>o.status==='out');
+ const task=o=>{const r=R(o.rid)||{name:'؟',icon:'🍴'};const map=o.lat?`https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lng}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.addr)}`;
+  return `<div class="card task ${o.status!=='out'?'nw':''}"><div class="row"><b class="sp">${r.icon} ${esc(r.name)}</b><span class="tag">${o.status==='out'?'🛵 في الطريق للعميل':'🆕 استلم الطلب من المطعم'}</span></div>
+ <div style="margin-top:6px">👤 <b>${esc(o.uname)}</b> · <a href="tel:${esc(o.phone||'')}">📞 ${esc(o.phone||'-')}</a></div><div class="muted">📍 ${esc(o.addr)}</div><div>${o.items.map(i=>esc(i.n)+' ×'+i.q).join('، ')}</div><div class="price">💵 ${o.total.toFixed(2)} ج كاش عند التسليم</div>
+ <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${o.status==='out'?`<button class="btn g" onclick="deliver('${o.id}')">✅ تم التسليم</button>`:`<button class="btn" onclick="pickup('${o.id}')">🛵 استلمت الطلب وبدأت التوصيل</button>`}<a class="btn s o" style="text-decoration:none;display:inline-block" target="_blank" href="${map}">🗺️ الخريطة</a>${r.phone?`<a class="btn s o" style="text-decoration:none;display:inline-block" href="tel:${esc(r.phone)}">🍴 اتصل بالمطعم</a>`:''}</div></div>`};
+ return `<div class="card prof ph"><div class="cover" style="background:linear-gradient(135deg,#1d1d27,#ff5a1f);height:70px"></div><div class="av big" onclick="go('uprof',{id:'${u.id}'})" ${bg(u.img)} style="background-color:#ffe0cc">${u.img?'':esc((u.name||'؟').trim().charAt(0))}</div><div class="nm">🛵 ${esc(u.name)}</div><div class="un">${uname(u)}</div>${stat2([[act.length,'مهام حالية'],[dn.length,'اتسلّم'],[ac,'مطاعم']])}</div>
+ ${live?`<div class="card" style="background:#ecfdf5;color:#166534;text-align:center">📡 موقعك بيتشارك مع العميل دلوقتي (سيب الصفحة مفتوحة)</div>`:''}
+ <div class="tabs"><button class="btn s ${ctab=='tasks'?'':'o'}" onclick="ctab='tasks';render()">🛵 مهامي${act.length?' ('+act.length+')':''}</button><button class="btn s ${ctab=='places'?'':'o'}" onclick="ctab='places';render()">🍴 مطاعمي</button>${window.Notification&&Notification.permission==='default'?`<button class="btn s o" onclick="ask()">🔔 فعّل الإشعارات</button>`:''}</div>`+
+ (ctab=='tasks'?(act.map(task).join('')||`<div class="card muted" style="text-align:center">${ac?'مفيش طلبات متعيّنة ليك دلوقتي. هيجيلك تنبيه بصوت أول ما المطعم يبعتلك طلب 🔔':'ابدأ بالبحث عن المطعم اللي بتشتغل عنده من تاب "مطاعمي" 👆'}</div>`)+(dn.length?`<h4>اتسلّمت (${dn.length})</h4>`+dn.slice(0,5).map(o=>`<div class="card"><b>${esc((R(o.rid)||{}).name)}</b> · ${esc(o.uname)} <span class="tag">✓</span><div class="muted">${o.total.toFixed(2)} ج</div></div>`).join(''):''):
+ `<div class="card"><input type="search" placeholder="🔍 دوّر على المطعم اللي بتشتغل عنده" value="${esc(cq)}" oninput="cs(this.value)" style="margin:0 0 8px"><div id="cpl">${cplaces()}</div></div>`)}
+/* ---------- GPS + الخريطة ---------- */
+let gpsW=null,lastPush=0;
+const activeOut=()=>!!me&&db.orders.some(o=>o.cid===me&&o.status==='out');
+function pushLoc(la,ln,force){const t=Date.now();if(!force&&t-lastPush<6000)return;lastPush=t;const d={lat:+(+la).toFixed(5),lng:+(+ln).toFixed(5),ts:t};try{localStorage.setItem('ekla_loc_'+me,JSON.stringify(d))}catch(e){}if(FB_ON)firebase.firestore().collection('app').doc('loc_'+me).set(d).catch(()=>{})}
+function gpsSync(){const u=U();if(!u||u.role!=='courier')return;const a=activeOut();
+ if(a&&gpsW===null&&navigator.geolocation){gpsW=navigator.geolocation.watchPosition(p=>pushLoc(p.coords.latitude,p.coords.longitude),()=>toast('فعّل الـ GPS عشان العميل يشوفك'),{enableHighAccuracy:true,maximumAge:5000})}
+ else if(!a&&gpsW!==null){navigator.geolocation.clearWatch(gpsW);gpsW=null}}
+const MAP={el:null,m:null,cm:null,hm:null,oid:null,un:null,cid:null,d:null,fit:false};
+function watchLoc(cid){if(MAP.cid===cid)return;if(MAP.un)MAP.un();MAP.cid=cid;MAP.d=null;MAP.fit=false;
+ if(FB_ON)MAP.un=firebase.firestore().collection('app').doc('loc_'+cid).onSnapshot(s=>{if(s.exists){MAP.d=s.data();updMap()}},()=>{});
+ else{const t=setInterval(()=>{try{MAP.d=JSON.parse(localStorage.getItem('ekla_loc_'+cid));updMap()}catch(e){}},3000);MAP.un=()=>clearInterval(t)}}
+const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+function mountMap(){const o=db.orders.find(x=>x.id===view.id),sl=document.getElementById('mslot');if(!o||!sl||typeof L==='undefined')return;
+ if(!MAP.el){MAP.el=document.createElement('div');MAP.el.style.cssText='position:absolute;inset:0'}
+ sl.appendChild(MAP.el);
+ if(!MAP.m){MAP.m=L.map(MAP.el,{zoomControl:true,attributionControl:true}).setView([30.5877,31.502],14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP.m)}
+ if(MAP.oid!==o.id){if(MAP.cm){MAP.cm.remove();MAP.cm=null}if(MAP.hm){MAP.hm.remove();MAP.hm=null}MAP.oid=o.id;MAP.fit=false}
+ setTimeout(()=>{MAP.m.invalidateSize();updMap()},50);watchLoc(o.cid)}
+function updMap(){const o=db.orders.find(x=>x.id===view.id);if(!o||!MAP.m||view.n!=='track')return;const d=MAP.d,w=document.getElementById('mwt'),ic=t=>L.divIcon({html:t,className:'mk',iconSize:[34,34],iconAnchor:[17,17]});
+ if(o.lat&&!MAP.hm)MAP.hm=L.marker([o.lat,o.lng],{icon:ic('🏠')}).addTo(MAP.m);
+ if(d){if(w)w.style.display='none';const p=[d.lat,d.lng];if(!MAP.cm)MAP.cm=L.marker(p,{icon:ic('🛵')}).addTo(MAP.m);else MAP.cm.setLatLng(p);
+  if(!MAP.fit){MAP.fit=true;if(MAP.hm)MAP.m.fitBounds(L.latLngBounds([p,[o.lat,o.lng]]),{padding:[40,40],maxZoom:17});else MAP.m.setView(p,16)}
+  const e=document.getElementById('mdist');if(e){const ago=Math.round((Date.now()-d.ts)/1000);e.textContent=(o.lat?'📏 باقي حوالي '+km(d.lat,d.lng,o.lat,o.lng).toFixed(1)+' كم · ':'')+'آخر تحديث من '+(ago<60?ago+' ث':Math.round(ago/60)+' د')}}
+ else if(w)w.style.display='flex'}
+function courierBox(o){if(!o.cid)return '';const w=wu(o.cid);
+ const head=`<div class="cw"><div class="av sm" ${bg(w.img)} style="background-color:#ffe0cc">${w.img?'':esc((w.name||'؟').trim().charAt(0))}</div><div class="sp"><b>🛵 ${esc(w.name)}</b><div class="muted">${o.status==='out'?'المندوب في الطريق إليك':o.status==='done'?'اتسلّم الطلب':'المندوب هيستلم طلبك من المطعم'}</div></div>${w.phone?`<a class="btn s" style="text-decoration:none" href="tel:${esc(w.phone)}">📞 ${esc(w.phone)}</a>`:''}</div>`;
+ return head+(o.status==='out'?`<div class="mapbox"><div id="mslot" style="position:absolute;inset:0"></div><div class="wt" id="mwt">⏳ بانتظار موقع المندوب...</div></div><div class="muted" id="mdist" style="text-align:center"></div>`:'')}
 render();
 </script></body></html>
