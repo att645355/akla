@@ -161,7 +161,7 @@ function render(){db.users.forEach(x=>{if(x.follows)x.follows=x.follows.filter(i
  db=load();migrate();if(!db.banned)db.banned={emails:[],phones:[]};{const bu=U();if(bu&&bu.role!=='admin'&&isBanned(bu)){if(FB_ON)fbAuth.signOut();else{me=null;localStorage.removeItem('ekla_me')}me=null;view={n:'login'};setTimeout(()=>toast('⛔ الحساب ده محظور'),100)}}const u=U();
  $('#hb').innerHTML=u?`<button onclick="go('account')">👤 ${esc(u.name)}</button>`:`<button onclick="go('login')">دخول</button>`;
  const f={courier,cdet,uprof,regstore,home,login,signup,rest,cartv,account,track,orders,dash,admin}[view.n]||home;
- abar();$('#app').innerHTML=f();gpsSync();if(view.n==='track')mountMap();
+ abar();$('#app').innerHTML=f()+supBox();gpsSync();if(view.n==='track')mountMap();
  const n=Object.values(cart.items).reduce((a,b)=>a+b.q,0);
  $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:`<div class="bar" style="justify-content:space-around"><a onclick="go('home')">🏠 الرئيسية</a><a onclick="go('orders')">📦 طلباتي</a><a onclick="go('account')">👤 حسابي</a>${U()&&U().courier?`<a onclick="go('courier')" style="color:var(--m);font-weight:bold">🛵 مهامي</a>`:me&&!myRest()&&U()&&U().role!=='admin'&&!(U()&&U().courier)?`<a onclick="go('regstore')" style="color:var(--m);font-weight:bold">🏪 متجر</a>`:''}</div>`;
 }
@@ -343,12 +343,24 @@ function setSt(id,s){const o=db.orders.find(x=>x.id===id);o.status=s;if(s==='out
 /* ---------- الأدمن ---------- */
 let atab='req';
 function admin(){if(U()?.role!=='admin')return home();const p=db.restaurants.filter(r=>!r.verified);
- return `<h2>👑 لوحة تحكم المالك</h2><div class="tabs">${[['req','طلبات الانضمام'],['users','الحسابات'],['data','البيانات']].map(t=>`<button class="btn s ${atab==t[0]?'':'o'}" onclick="atab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+
+ return `<h2>👑 لوحة تحكم المالك</h2><div class="tabs">${[['req','طلبات الانضمام'],['users','الحسابات'],['sup','💬 الدعم'],['data','البيانات']].map(t=>`<button class="btn s ${atab==t[0]?'':'o'}" onclick="atab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+
  (atab=='req'?(p.map(r=>`<div class="card"><b>${rl(r,esc(r.name))}</b><div class="muted">${esc(r.phone||'')} · ${ul(r.ownerId,esc(db.users.find(u=>u.id===r.ownerId)?.email||''))}</div><button class="btn s g" onclick="verify('${r.id}',1)">✓ توثيق وقبول</button> <button class="btn s x" onclick="verify('${r.id}',0)">رفض</button></div>`).join('')||'<div class="card muted">مفيش طلبات انضمام جديدة</div>'):
- atab=='users'?usersTab():
+ atab=='users'?usersTab():atab=='sup'?supAdmin():
  `<div class="card"><h3>الإجمالي</h3><div>👥 مستخدمين: <b>${db.users.length}</b> · 🍽️ مطاعم موثقة: <b>${db.restaurants.filter(r=>r.verified).length}</b> · 🧾 طلبات: <b>${db.orders.length}</b></div><div class="price" style="margin-top:6px">مبيعات كلية: ${db.orders.reduce((a,o)=>a+o.total,0).toFixed(2)} ج</div></div>`+db.restaurants.filter(r=>r.verified).map(r=>{const os=db.orders.filter(o=>o.rid===r.id);return `<div class="card"><b>${rl(r,r.icon+' '+esc(r.name))}</b>${bd(r)} <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn s ${r.redOff?'o':''}" onclick="redt('${r.id}')">${r.redOff?'🔴 رجّع التوثيق الأحمر':'🔴 شيل التوثيق الأحمر'}</button><button class="btn s ${r.guaranteed?'':'o'}" onclick="guar('${r.id}')">${r.guaranteed?'🔵 شيل الأزرق (مضمون)':'🔵 اعطه الأزرق (مضمون 100%)'}</button><span class="tag">${hasBadge(r)?(r.guaranteed?'العلامة: 🔵 زرقاء':'العلامة: 🔴 حمراء'):'بدون علامة (الستوري مقفول)'}</span></div><div class="muted">طلبات: ${os.length} · مبيعات: ${os.reduce((a,o)=>a+o.total,0).toFixed(2)} ج · أصناف بالمنيو: ${r.menu.length} · المالك: ${esc(db.users.find(u=>u.id===r.ownerId)?.email||'—')}</div></div>`}).join(''))}
 const myRestBy=u=>db.restaurants.find(r=>r.ownerId===u.id);
 function verify(id,ok){if(ok)R(id).verified=true;else db.restaurants=db.restaurants.filter(r=>r.id!==id);save();render()}
+/* ---------- الدعم ---------- */
+const sup=()=>db.support||{};
+const nwa=p=>String(p||'').replace(/\D/g,'').replace(/^00/,'').replace(/^0(1\d{9})$/,'20$1');
+function supBox(){if(view.n==='cdet')return '';return `<div class="card" style="text-align:center;margin:18px 0 90px"><button class="btn o" onclick="supOpen()">💬 تواصل مع الدعم</button></div>`}
+function supOpen(){const old=document.getElementById('am');if(old)old.remove();const x=sup(),b=[];
+ if(x.wa&&nwa(x.wa))b.push(`<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-bottom:8px" target="_blank" href="https://wa.me/${nwa(x.wa)}">🟢 واتساب: <span dir="ltr">${esc(x.wa)}</span></a>`);
+ if(x.phone)b.push(`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" href="tel:${esc(x.phone)}">📞 اتصال: <span dir="ltr">${esc(x.phone)}</span></a>`);
+ if(x.email)b.push(`<a class="btn o" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px" href="mailto:${esc(x.email)}">✉️ ${esc(x.email)}</a>`);
+ const e=document.createElement('div');e.id='am';e.onclick=ev=>{if(ev.target===e)e.remove()};
+ e.innerHTML=`<div class="bx"><h3 style="margin-top:0">💬 تواصل مع الدعم</h3>${b.join('')||'<div class="muted" style="text-align:center;margin:10px">بيانات الدعم لسه مش متاحة.</div>'}<button class="btn o" style="width:100%" onclick="document.getElementById('am').remove()">إغلاق</button></div>`;document.body.appendChild(e)}
+function supAdmin(){const x=sup();return `<div class="card"><h3 style="margin-top:0">💬 بيانات الدعم (بتظهر للمستخدمين)</h3><label>رقم واتساب (مع كود الدولة أو 01...)</label><input id="sw" dir="ltr" type="tel" value="${esc(x.wa||'')}" placeholder="مثال: 01012345678"><label>رقم التليفون</label><input id="sp" dir="ltr" type="tel" value="${esc(x.phone||'')}"><label>الإيميل</label><input id="se" dir="ltr" type="email" value="${esc(x.email||'')}"><p class="muted">الزرار بيظهر بس للبيانات اللي تملّيها.</p><button class="btn" onclick="supSave()">حفظ</button></div>`}
+function supSave(){const a=U();if(!a||a.role!=='admin')return toast('للأدمن بس');db.support={wa:$('#sw').value.trim(),phone:$('#sp').value.trim(),email:$('#se').value.trim()};save();toast('اتحفظت بيانات الدعم ✓')}
 /* ---------- المندوبين (صلاحية من الأدمن) ---------- */
 const wu=id=>db.users.find(u=>u.id===id)||{name:'؟'};
 const cbd=u=>u&&u.courier?vsvg(['#ffd43b','#f59f00'],'مندوب توصيل موثّق','gy'+String(u.id||'').replace(/\W/g,'').slice(0,8)):'';
