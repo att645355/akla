@@ -75,6 +75,14 @@ svg.map{width:100%;border-radius:12px;background:#e7f1e4}
 .st2{display:flex;justify-content:center;margin:10px 0 4px}.st2>div{padding:0 20px;border-inline-start:1px solid #eee}.st2>div:first-child{border:0}.st2 b{display:block;font-size:17px}.st2 span{font-size:12px;color:#888}
 .lr{display:flex;align-items:center;justify-content:space-between;padding:13px 4px;border-bottom:1px solid #f0f0f0;cursor:pointer;font-size:15px}.lr:last-child{border:0}.lr i{font-style:normal;color:#bbb;font-size:20px}
 .lo{display:block;text-align:center;color:#c0392b;font-size:14px;padding:14px;cursor:pointer}
+.ofs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 0 12px;padding:2px}.ofs::-webkit-scrollbar{display:none}
+.of{flex:none;width:88%;scroll-snap-align:center;border-radius:18px;padding:16px 18px;color:#fff;min-height:130px;position:relative;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px #0002}
+.oft{font-size:14px;opacity:.95;font-weight:bold}.ofx{font-size:20px;font-weight:800;margin:6px 0 10px;max-width:68%;line-height:1.35}.ofb{background:#fff;color:#333;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:bold}.ofe{position:absolute;left:10px;bottom:-14px;font-size:84px;opacity:.9}
+.hrow{margin:14px 0 0}.ht{font-size:17px;font-weight:800;margin:0 2px 8px}.hs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.dc,.rc{flex:none;background:#fff;border-radius:16px;padding:8px;box-shadow:0 1px 6px #0001;cursor:pointer}.dc{width:146px}.rc{width:150px}
+.di{height:92px;border-radius:12px;background:#ffe9dc;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden}.dt{position:absolute;top:5px;right:5px;background:#e1306c;color:#fff;font-size:10px;font-weight:bold;border-radius:10px;padding:2px 7px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn{font-weight:700;font-size:14px;margin:6px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drn{font-size:11px;color:#888;margin:0 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dc .row{margin:0 2px}.dc .btn.s{padding:3px 12px;border-radius:10px}
+.rcv{height:74px;border-radius:12px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:40px}
 </style></head><body>
 <header><h1 onclick="go('home')">🍽️ أكلة</h1><span id="hb"></span></header>
 <main id="app"></main><div id="bar"></div>
@@ -162,9 +170,23 @@ function home0(){const u=U(),vs=db.restaurants.filter(r=>r.verified);
  ${u&&u.role!=='admin'&&!myRest()?`<div class="banner"><b style="font-size:18px">🏪 عندك مطعم أو محل؟</b><div>سجّل كتاجر وابدأ تستقبل طلبات</div><button class="btn" onclick="go('regstore')">سجّل كتاجر</button></div>`:''}
  ${u&&!u.username?`<div class="card" style="border:2px dashed var(--m)" onclick="go('account')"><b>✨ اعمل اسم مستخدم (@username)</b><div class="muted">اضغط هنا واختار اسم مستخدم خاص بيك</div></div>`:''}
  <div class="stories">${vs.map(r=>`<div class="sty" onclick="go('rest',{id:'${r.id}'})"><div class="av ${actSt(r).length?'ring':''}" ${actSt(r).length?`onclick="event.stopPropagation();openStory('r','${r.id}',1)"`:''} ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}${isOwn(r)?'':`<span class="pl ${u&&u.follows.includes(r.id)?'on':''}" onclick="event.stopPropagation();follow('${r.id}')">${u&&u.follows.includes(r.id)?'✓':'+'}</span>`}</div><small onclick="event.stopPropagation();go('rest',{id:'${r.id}'})">${esc(r.name)}${bd(r)}<br><span style="color:#888">${db.users.filter(x=>(x.follows||[]).includes(r.id)).length} متابع</span></small></div>`).join('')}</div>
- <h3>🔔 جديد من المطاعم ${feedRs.length?'اللي بتتابعها':''}</h3>
- ${posts.map(p=>`<div class="card" onclick="go('rest',{id:'${p.r.id}'})"><span class="tag">${p.r.icon} ${esc(p.r.name)}${bd(p.r)}</span><p>${esc(p.text)}</p></div>`).join('')||'<div class="card muted">لا يوجد عروض. تابع مطاعم عشان تظهر هنا.</div>'}
- <h3>🍴 المطاعم</h3><div class="grid">${vs.map(r=>`<div class="card" onclick="go('rest',{id:'${r.id}'})"><div class="cover" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="row"><b class="sp">${esc(r.name)}${bd(r)}</b>${u&&u.follows.includes(r.id)?'<span class="tag">✓ متابَع</span>':''}</div><div class="muted">${r.menu.length} صنف</div></div>`).join('')}</div>`}
+ ${offSlide(vs)}
+ ${row('🔥 عروض النهاردة',hotDishes(vs).map(x=>dcard(x.d,x.r,'🔥 '+x.r.posts[0].text.slice(0,22))).join(''))}
+ ${row('⭐ الأكتر طلباً',topDishes(vs).map(x=>dcard(x.d,x.r,x.n?x.n+' طلب':'')).join(''))}
+ ${row('🆕 جديد',[...vs].sort((a,b)=>(+String(b.id).replace(/\D/g,'')||0)-(+String(a.id).replace(/\D/g,'')||0)).slice(0,8).map(rcard).join(''))}
+ ${row('🔵 مضمون 100%',vs.filter(r=>r.guaranteed).map(rcard).join(''))}
+ ${row('🍽️ أكلات ممكن تعجبك',vs.flatMap(r=>r.menu.slice(0,2).map(d=>({d,r}))).slice(0,10).map(x=>dcard(x.d,x.r,'')).join(''))}
+ <h3 style="margin:14px 0 6px">🍴 كل المطاعم</h3><div class="card" style="padding:4px 12px">${vs.map(r=>`<div class="sr" onclick="go('rest',{id:'${r.id}'})"><div class="av sm" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="sp"><b>${esc(r.name)}${bd(r)}</b><div class="muted">${r.menu.length} صنف · ${db.users.filter(x=>(x.follows||[]).includes(r.id)).length} متابع</div></div><i style="color:#bbb;font-style:normal;font-size:20px">‹</i></div>`).join('')}</div>`}
+const row=(t,h)=>h?`<div class="hrow"><div class="ht">${t}</div><div class="hs">${h}</div></div>`:'';
+const dcard=(d,r,tag)=>`<div class="dc" onclick="go('rest',{id:'${r.id}'})"><div class="di" ${bg(d.img)}>${d.img?'':d.icon||'🍽️'}${tag?`<span class="dt">${esc(tag)}</span>`:''}</div><div class="dn">${esc(d.name)}</div><div class="drn">${esc(r.name)}${bd(r)}</div><div class="row"><b class="price sp">${d.price} ج</b><button class="btn s" onclick="event.stopPropagation();add('${r.id}','${d.id}')">＋</button></div></div>`;
+const rcard=r=>`<div class="rc" onclick="go('rest',{id:'${r.id}'})"><div class="rcv" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="dn">${esc(r.name)}${bd(r)}</div><div class="muted" style="font-size:12px">${r.menu.length} صنف · ${db.users.filter(x=>(x.follows||[]).includes(r.id)).length} متابع</div></div>`;
+const hotDishes=vs=>vs.filter(r=>r.posts.length&&r.menu.length).map(r=>({d:r.menu[0],r}));
+const topDishes=vs=>{const c={};db.orders.forEach(o=>o.items.forEach(i=>{const k=o.rid+'|'+i.n;c[k]=(c[k]||0)+i.q}));return vs.flatMap(r=>r.menu.map(d=>({d,r,n:c[r.id+'|'+d.name]||0}))).sort((a,b)=>b.n-a.n).slice(0,8)};
+const OFC=[['#ff5a1f','#ff9a3c'],['#7c3aed','#c084fc'],['#0ea5e9','#38bdf8'],['#16a34a','#4ade80'],['#e1306c','#f77737']];
+const offSlide=vs=>{const ps=vs.flatMap(r=>r.posts.map(p=>({...p,r}))).sort((a,b)=>b.ts-a.ts).slice(0,6);if(!ps.length)return '';
+ return `<div class="ofs" id="ofs">${ps.map((p,i)=>`<div class="of" style="background:linear-gradient(135deg,${OFC[i%5][0]},${OFC[i%5][1]})" onclick="go('rest',{id:'${p.r.id}'})"><div class="oft">${p.r.icon} ${esc(p.r.name)}${bd(p.r)}</div><div class="ofx">${esc(p.text)}</div><span class="ofb">اطلب دلوقتي ›</span><div class="ofe">${p.r.icon}</div></div>`).join('')}</div>`};
+let ofi=0;setInterval(()=>{const e=document.getElementById('ofs');if(!e||view.n!=='home'||e.children.length<2)return;ofi=(ofi+1)%e.children.length;e.children[ofi].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},4200);
+
 /* ---------- دخول / تسجيل ---------- */
 function login(){return `<div class="card"><h3>تسجيل الدخول</h3><label>الإيميل</label><input id="e" type="email"><label>الباسورد</label><input id="p" type="password"><button class="btn" onclick="doLogin()">دخول</button> <button class="btn o" onclick="go('signup')">حساب جديد</button><p class="muted">تجربة أدمن: admin@demo.com / admin123</p></div>`}
 function doLogin(){const e=$('#e').value.trim().toLowerCase(),p=$('#p').value;
