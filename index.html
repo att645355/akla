@@ -50,10 +50,10 @@ svg.map{width:100%;border-radius:12px;background:#e7f1e4}
 .av .cam input,.camb input{display:none}
 .av.ring{box-shadow:0 0 0 3px #fff,0 0 0 6px #e1306c}
 .lk{cursor:pointer}
-#sv{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;color:#fff;user-select:none}
-#sv .pb{display:flex;gap:4px;padding:10px 10px 4px}#sv .pb i{flex:1;height:3px;background:#ffffff55;border-radius:2px;overflow:hidden}#sv .pb i b{display:block;height:100%;width:0;background:#fff}
+#sv{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;background:#000;z-index:100;display:flex;flex-direction:column;color:#fff;user-select:none}
+#sv .spg{display:flex;gap:4px;padding:10px 10px 4px}#sv .spg i{flex:1;height:3px;background:#ffffff55;border-radius:2px;overflow:hidden}#sv .spg i b{display:block;height:100%;width:0;background:#fff}
 #sv .hd{display:flex;align-items:center;gap:10px;padding:6px 12px}#sv .hd .av{margin:0;width:38px;height:38px;font-size:20px;border-width:2px;box-shadow:none;flex:none}
-#sv .im{flex:1;background-size:contain;background-repeat:no-repeat;background-position:center;position:relative}
+#sv .im{flex:1;min-height:0;width:100%;background-size:contain;background-repeat:no-repeat;background-position:center;position:relative}
 #sv .cp{position:absolute;bottom:0;left:0;right:0;padding:18px 16px 28px;background:linear-gradient(transparent,#000a);text-align:center;font-size:17px}
 #sv .x{font-size:26px;padding:0 6px;cursor:pointer}
 #sc{position:fixed;inset:0;background:#000c;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -311,7 +311,7 @@ function openStory(k,id,all){const q=[];if(all)stOwners().forEach(a=>q.push([a[0
 function showSt(){clearTimeout(svT);if(!sv)return;const a=sv.q[sv.i];const o=a&&owner(a[0],a[1]);const ss=actSt(o);if(!o||!ss.length)return nextOwner();if(sv.j>=ss.length)return nextOwner();if(sv.j<0)sv.j=0;const t=ss[sv.j];
  let e=document.getElementById('sv');if(!e){e=document.createElement('div');e.id='sv';document.body.appendChild(e)}
  const mine=a[0]=='r'?isOwn(o):o.id===me;
- e.innerHTML=`<div class="pb">${ss.map((_,k)=>`<i><b style="width:${k<sv.j?100:0}%" ${k==sv.j?'id="sbar"':''}></b></i>`).join('')}</div><div class="hd">${a[0]=='r'?`<div class="av" ${bg(o.cover)} style="background-color:${o.color}">${o.cover?'':o.icon}</div>`:avatar(o,'sm')}<div class="sp"><b>${esc(o.name)}</b> <span style="opacity:.7;font-size:13px">${ago(t.ts)}</span></div>${mine?`<span class="x" onclick="clearTimeout(svT);ask('تحذف الستوري ده؟',()=>delStory('${a[0]}','${o.id}','${t.id}'))">🗑</span>`:''}<span class="x" onclick="closeSt()">✕</span></div><div class="im" ${t.iid?`data-iid="${t.iid}" data-ov="1"`:''} style="${t.iid?'background:#222':t.bg?'background:'+t.bg:'background-image:url('+t.img+')'}" onclick="stTap(event)">${t.bg||t.iid?`<div class="tt">${esc(t.cap)}</div>`:t.cap?`<div class="cp">${esc(t.cap)}</div>`:''}</div>`;
+ e.innerHTML=`<div class="spg">${ss.map((_,k)=>`<i><b style="width:${k<sv.j?100:0}%" ${k==sv.j?'id="sbar"':''}></b></i>`).join('')}</div><div class="hd">${a[0]=='r'?`<div class="av" ${bg(o.cover)} style="background-color:${o.color}">${o.cover?'':o.icon}</div>`:avatar(o,'sm')}<div class="sp"><b>${esc(o.name)}</b> <span style="opacity:.7;font-size:13px">${ago(t.ts)}</span></div>${mine?`<span class="x" onclick="clearTimeout(svT);ask('تحذف الستوري ده؟',()=>delStory('${a[0]}','${o.id}','${t.id}'))">🗑</span>`:''}<span class="x" onclick="closeSt()">✕</span></div><div class="im" ${t.iid?`data-iid="${t.iid}" data-ov="1"`:''} style="${t.iid?'background:#222':t.bg?'background:'+t.bg:'background-image:url('+t.img+')'}" onclick="stTap(event)">${t.bg||t.iid?`<div class="tt">${esc(t.cap)}</div>`:t.cap?`<div class="cp">${esc(t.cap)}</div>`:''}</div>`;
  {const sn=SEEN();sn[o.id]=Math.max(sn[o.id]||0,t.ts);try{localStorage.setItem('akla_seen',JSON.stringify(sn))}catch(e){}}
  const b=document.getElementById('sbar');if(b){b.style.transition='none';b.style.width='0';setTimeout(()=>{b.style.transition='width 5s linear';b.style.width='100%'},30)}
  svT=setTimeout(()=>{sv.j++;showSt()},5000)}
