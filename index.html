@@ -171,7 +171,7 @@ function home0(){const u=U(),vs=db.restaurants.filter(r=>r.verified);
  ${u&&!u.username?`<div class="card" style="border:2px dashed var(--m)" onclick="go('account')"><b>✨ اعمل اسم مستخدم (@username)</b><div class="muted">اضغط هنا واختار اسم مستخدم خاص بيك</div></div>`:''}
  <div class="stories">${vs.map(r=>`<div class="sty" onclick="go('rest',{id:'${r.id}'})"><div class="av ${actSt(r).length?'ring':''}" ${actSt(r).length?`onclick="event.stopPropagation();openStory('r','${r.id}',1)"`:''} ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}${isOwn(r)?'':`<span class="pl ${u&&u.follows.includes(r.id)?'on':''}" onclick="event.stopPropagation();follow('${r.id}')">${u&&u.follows.includes(r.id)?'✓':'+'}</span>`}</div><small onclick="event.stopPropagation();go('rest',{id:'${r.id}'})">${esc(r.name)}${bd(r)}<br><span style="color:#888">${db.users.filter(x=>(x.follows||[]).includes(r.id)).length} متابع</span></small></div>`).join('')}</div>
  ${offSlide(vs)}
- ${row('🔥 عروض النهاردة',hotDishes(vs).map(x=>dcard(x.d,x.r,'🔥 '+x.r.posts[0].text.slice(0,22))).join(''))}
+ ${row('🔥 عروض النهاردة',hotDishes(vs).map(x=>dcard(x.d,x.r,'🔥 '+x.r.posts[0].text.replace(/^[^\p{L}\p{N}]+/u,'').slice(0,22))).join(''))}
  ${row('⭐ الأكتر طلباً',topDishes(vs).map(x=>dcard(x.d,x.r,x.n?x.n+' طلب':'')).join(''))}
  ${row('🆕 جديد',[...vs].sort((a,b)=>(+String(b.id).replace(/\D/g,'')||0)-(+String(a.id).replace(/\D/g,'')||0)).slice(0,8).map(rcard).join(''))}
  ${row('🔵 مضمون 100%',vs.filter(r=>r.guaranteed).map(rcard).join(''))}
