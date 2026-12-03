@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>زتونة | أكل لحد باب بيتك</title><meta name="application-name" content="زتونة"><meta name="apple-mobile-web-app-title" content="زتونة"><meta name="description" content="زتونة | أكل لحد باب بيتك">
-<meta name="theme-color" content="#0b0b0b"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png"><link rel="apple-touch-icon" href="assets/apple-180.png">
+<meta name="theme-color" content="#0b0b0b"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="زتونة"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png"><link rel="apple-touch-icon" href="assets/apple-180.png">
 <style>
 :root{--m:#5f9f00;--d:#14170f;--g:#f4f4f7;--ok:#16a34a}
 *{box-sizing:border-box;font-family:system-ui,Tahoma,Arial,sans-serif}
@@ -957,6 +957,7 @@ function cacc(id){const o=db.orders.find(x=>x.id===id);if(!o||o.cid!==me)return;
 function crej(id){const o=db.orders.find(x=>x.id===id);if(!o||o.cid!==me)return;o.creq='no';save();toast('رفضت الطلب');render()}
 function pickup(id){const o=db.orders.find(x=>x.id===id);if(!o)return;o.status='out';o.outAt=Date.now();save();toast('بدأت التوصيل 🛵');render()}
 function deliver(id){const o=db.orders.find(x=>x.id===id);if(!o)return;o.status='done';o.doneAt=Date.now();if(o.dfee==null)o.dfee=DELIVERY;save();toast('تم التسليم ✓ شكرًا يا بطل');render()}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 function ask(){try{Notification.requestPermission().then(()=>render())}catch(e){toast('المتصفح مش بيدعم الإشعارات')}}
 function courier(){const u=U();if(!u)return login();if(!u.courier)return home();
  const mine=db.orders.filter(o=>o.cid===u.id&&o.creq!=='no').reverse(),req=mine.filter(o=>o.creq==='pending'&&o.status!=='done'),act=mine.filter(o=>o.creq==='ok'&&o.status!=='done'),k=cst(u),live=act.length;
