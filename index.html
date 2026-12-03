@@ -640,7 +640,7 @@ function showSt(){clearTimeout(svT);if(!sv)return;const a=sv.q[sv.i];const o=a&&
  {const sn=SEEN();sn[o.id]=Math.max(sn[o.id]||0,t.ts);try{localStorage.setItem('akla_seen',JSON.stringify(sn))}catch(e){}}
  const b=document.getElementById('sbar');if(b){b.style.transition='none';b.style.width='0';setTimeout(()=>{b.style.transition='width 5s linear';b.style.width='100%'},30)}
  svT=setTimeout(()=>{sv.j++;showSt()},5000)}
-function stTap(ev){const w=ev.currentTarget.getBoundingClientRect();const x=ev.clientX-w.left;if(x>w.width/2){sv.j++}else{sv.j--;if(sv.j<0){if(sv.i>0){sv.i--;sv.j=0}else sv.j=0}}showSt()}
+function stTap(ev){const w=ev.currentTarget.getBoundingClientRect();const x=ev.clientX-w.left;if(x<w.width/2){sv.j++}else{sv.j--;if(sv.j<0){if(sv.i>0){sv.i--;sv.j=0}else sv.j=0}}showSt()}
 function nextOwner(){if(!sv)return;sv.i++;sv.j=0;if(sv.i>=sv.q.length)return closeSt();showSt()}
 function closeSt(){clearTimeout(svT);sv=null;const e=document.getElementById('sv');if(e)e.remove()}
 function storyPick(el,k){const f=el.files[0];el.value='';if(!f)return;cropFile(f,9/16,720,false,.86,d=>{stImg=d;
