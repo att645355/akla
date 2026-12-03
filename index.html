@@ -180,6 +180,8 @@ header .hbg{width:42px;height:42px;padding:0!important;justify-content:center;co
 .bar{bottom:12px!important;left:12px!important;right:12px!important;max-width:460px;margin:0 auto;border-radius:999px;background:#181e0c!important;color:#fff;border:1px solid #33401a;padding:9px 14px 9px 9px!important;box-shadow:0 8px 28px #0006!important;z-index:20}
 .bar .btn{border-radius:999px;background:#7fc400;color:#0b0b0b;font-weight:800}
 main{padding-bottom:120px!important}
+
+.wh{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 4px}.whw{position:relative;width:min(300px,82vw);aspect-ratio:1}.whd{width:100%;height:100%;border-radius:50%;border:6px solid #0b0b0b;box-shadow:0 0 0 3px #b6e23a,0 10px 26px #0003;transition:transform 4.2s cubic-bezier(.12,.7,.1,1);position:relative;overflow:hidden}.whd span{position:absolute;left:50%;top:50%;width:46%;transform-origin:0 50%;text-align:right;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0006;padding-right:8px;line-height:1.1;white-space:normal;max-height:30px;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;height:30px;margin-top:-15px}.whp{position:absolute;top:-12px;left:50%;margin-left:-11px;width:22px;height:26px;z-index:3;filter:drop-shadow(0 2px 2px #0005)}.whc{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#0b0b0b;border:3px solid #b6e23a;z-index:2;display:flex;align-items:center;justify-content:center}.whr{width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#f1f9df,#e3f2c0);border:1px solid #cfe3a0;text-align:center;font-weight:800;color:#3d6b00}.whr small{display:block;font-weight:600;color:#6a7a50;margin-top:2px}.wad{display:grid;grid-template-columns:1fr 54px 72px 70px 28px;gap:6px;align-items:center;margin-bottom:8px}.wad input,.wad select{margin:0;padding:8px 6px;font-size:13px}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head><body>
 <header><h1 onclick="go('home')"><img src="assets/olive-512.png" alt="">زتونة</h1><span id="hb"></span><div id="ab"></div></header>
 <main id="app"></main><div id="sf"></div><div id="bar"></div>
@@ -211,7 +213,7 @@ function saveLocal(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
 function load(){return FB_ON?db:loadLocal()}
 let loaded=false;
 let FS=null,SUBS=[],CORE={},ordN=0,rbT=0,warnT=0;
-const C={profiles:{},users:{},stores:{},orders:{},stats:{},meta:{},reviews:{},coupons:{},sviews:{},vouchers:{}};
+const C={profiles:{},users:{},stores:{},orders:{},stats:{},meta:{},reviews:{},coupons:{},sviews:{},vouchers:{},spins:{}};
 const PUBF=['name','username','img','role','courier','follows','stories','banned','favs'];
 const PRIVF=['email','phone','address','lat','lng','city','_ad','orders'];
 const clean=o=>JSON.parse(JSON.stringify(o));
@@ -233,13 +235,13 @@ function grantV(){if(!FB_ON||!me||vgBusy||!loaded||!CORE.vouchers||C.vouchers[me
 function startSync(){vgBusy=0;SUBS.forEach(f=>f());SUBS=[];CORE={};ordN=0;ordReady=false;Object.keys(C).forEach(k=>C[k]={});
  const F=firebase.firestore();FS=F;
  lsn(F.collection('profiles'),'profiles');lsn(F.collection('stores'),'stores');lsn(F.collection('stats'),'stats');lsn(F.collection('reviews'),'reviews');
- lsd(F.collection('meta').doc('cats'),'meta','cats');lsd(F.collection('meta').doc('support'),'meta','support');lsd(F.collection('meta').doc('banned'),'meta','banned');
+ lsd(F.collection('meta').doc('cats'),'meta','cats');lsd(F.collection('meta').doc('support'),'meta','support');lsd(F.collection('meta').doc('banned'),'meta','banned');lsd(F.collection('meta').doc('wheel'),'meta','wheel');
  if(me){
   F.collection('profiles').doc(me).get().then(s=>{const adm=s.exists&&s.data().role==='admin';
    if(adm){lsn(F.collection('users'),'users');lsn(F.collection('orders'),'orders',()=>{ordN=1;sched()});lsn(F.collection('coupons'),'coupons');lsn(F.collection('sviews'),'sviews');lsn(F.collection('vouchers'),'vouchers')}
    else{lsd(F.collection('users').doc(me),'users',me);CORE.users=0;
     ['uid','cid','oid'].forEach(f=>lsn(F.collection('orders').where(f,'==',me),'orders',()=>{ordN++;sched()}));lsn(F.collection('coupons').where('oid','==',me),'coupons');lsn(F.collection('sviews').where('oid','==',me),'sviews');lsn(F.collection('vouchers').where('uid','==',me),'vouchers')}
-   sched()}).catch(()=>sched())}
+   lsn(F.collection('spins').where('uid','==',me),'spins');sched()}).catch(()=>sched())}
  sched()}
 const werr=e=>{if(Date.now()-warnT>3000){warnT=Date.now();toast('⚠️ العملية دي مش مسموحة أو فشلت')}console.warn(e);sched()};
 function put(coll,id,cur){const prev=C[coll][id],ref=FS.collection(coll).doc(id);cur=clean(cur);
@@ -365,7 +367,7 @@ const bg=i=>i?`style="background-image:url(${i})"`:'';
 function render(){db.users.forEach(x=>{if(x.follows)x.follows=x.follows.filter(i=>{const q=R(i);return !(q&&q.ownerId===x.id)})});
  db=load();migrate();if(!db.banned)db.banned={emails:[],phones:[]};{const bu=U();if(bu&&bu.role!=='admin'&&isBanned(bu)){if(FB_ON)fbAuth.signOut();else{me=null;localStorage.removeItem('ekla_me')}me=null;view={n:'login'};setTimeout(()=>toast('⛔ الحساب ده محظور'),100)}}const u=U();
  $('#hb').innerHTML=u?`<button class="hbp hbg" aria-label="الإعدادات" onclick="go('settings')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>`:`<button onclick="go('login')">دخول</button>`;
- const f={settings,schat,chat,courier,cdet,uprof,regstore,home,login,signup,rest,cartv,account,track,orders,dash,admin,vch}[view.n]||home;
+ const f={settings,schat,chat,courier,cdet,uprof,regstore,home,login,signup,rest,cartv,account,track,orders,dash,admin,vch,wheel}[view.n]||home;
  abar();$('#app').innerHTML=f()+supBox();$('#sf').innerHTML=sfHTML();scSync();if(view.n==='schat')updSc();gpsSync();if(view.n==='track')mountMap();else{const _fs=document.getElementById('mapfs');if(_fs){_fs.remove();document.body.style.overflow=''}}chatSync();if(view.n==='chat')updMsgs();if(view.n==='schat')updSc();
  const n=Object.values(cart.items).reduce((a,b)=>a+b.q,0);
  $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:navHTML();
@@ -504,7 +506,7 @@ function settings(){const u=U();if(!u)return login();const np=('Notification' in
  <div class="card"><label>📍 عنوان التوصيل الافتراضي</label><div class="row"><input id="sad" value="${esc(u.address||'')}" placeholder="اكتب عنوانك" style="margin:0"><button class="btn s" onclick="saveAddr()">حفظ</button></div></div>
  <div class="card" style="padding:4px 14px"><div class="muted" style="padding:8px 0 0">التنبيهات والدعم</div>${lrw('🔔','تنبيهات الطلبات والرسائل',np==='granted'?'':'ask()',`<span class="muted">${np==='granted'?'مفعّلة ✓':np==='denied'?'محظورة من المتصفح':np==='na'?'غير مدعومة':'تفعيل'}</span>`)}</div>
  <div class="card"><div class="muted" style="margin-bottom:8px">💬 الدعم والمساعدة</div><div class="spg"><button class="spb" onclick="sfGo('wa')"><span class="spi" style="background:#e3f7ea;color:#1faa59">${SFI.wa}</span>واتساب</button><button class="spb" onclick="sfGo('ch')"><span class="spi">${SFI.ch}</span>محادثة الدعم</button><button class="spb" onclick="sfGo('em')"><span class="spi" style="background:#fff2dc;color:#d98200">${SFI.em}</span>إيميل</button></div><p class="muted" style="margin:10px 0 0;font-size:12px;text-align:center">فريق الدعم بيرد عليك في أقرب وقت</p></div>
- <div class="card" style="padding:4px 14px"><div class="muted" style="padding:8px 0 0">المكافآت</div>${lrw('🎟️','قسائمي',"go('vch')",`<span style="display:inline-flex;align-items:center;gap:4px">${vUnseen()?`<span class="vbdg">${vUnseen()}</span>`:''}<i>‹</i></span>`)}</div>
+ <div class="card" style="padding:4px 14px"><div class="muted" style="padding:8px 0 0">المكافآت</div>${lrw(WI,'عجلة الحظ',"go('wheel')",wheelDot())}${lrw('🎟️','قسائمي',"go('vch')",`<span style="display:inline-flex;align-items:center;gap:4px">${vUnseen()?`<span class="vbdg">${vUnseen()}</span>`:''}<i>‹</i></span>`)}</div>
  <a class="lo" onclick="logout()">تسجيل خروج</a>`}
 function saveAddr(){const u=U();if(!u)return;u.address=($('#sad').value||'').trim();save();toast('اتحفظ العنوان ✓')}
 /* ---------- حسابي ---------- */
@@ -635,7 +637,7 @@ function offerOrder(rid,oid){const r=R(rid);if(!r)return;if(!isOpen(r))return to
 function qty(id,d){cart.items[id].q+=d;if(cart.items[id].q<=0)delete cart.items[id];render()}
 const myV=()=>(db.vouchers||[]).filter(v=>v.uid===me);
 const vOk=v=>!v.used&&(!v.exp||v.exp>Date.now());
-const vTitle=v=>v.kind==='freedel'?'توصيل مجاني':v.kind==='pct'?'خصم '+v.val+'%':'خصم '+v.val+' ج';
+const vTitle=v=>({freedel:'توصيل مجاني',freesvc:'رسوم الخدمة مجانا',freedelsvc:'توصيل + خدمة مجانا',freeord:'طلب مجاني'})[v.kind]||(v.kind==='pct'?'خصم '+v.val+'%':'خصم '+v.val+' ج');
 const vSub=v=>(v.title||(v.id===me?'قسيمة ترحيب':'قسيمة خصم'))+(v.code?' · الكود '+v.code:'')+' · مرة واحدة'+(v.exp?' · ينتهي '+new Date(v.exp).toLocaleDateString('ar-EG'):'');
 let selV=null,copType='private',copKind='amt',copSel=new Set();
 const selVch=()=>{if(!FB_ON||!selV)return null;const v=myV().find(x=>x.id===selV);return v&&vOk(v)&&(!v.rid||v.rid===cart.rid)?v:null};
@@ -643,16 +645,58 @@ function vcCard(){if(!FB_ON)return '';const l=myV().filter(v=>vOk(v)&&(!v.rid||v
 const vSeen=()=>{try{return JSON.parse(localStorage.getItem('zvs_'+(me||''))||'[]')}catch(e){return[]}};
 const vUnseen=()=>{if(!FB_ON||!me)return 0;const s=vSeen();return myV().filter(v=>!s.includes(v.id)).length};
 function vMark(){if(!me)return;const s=vSeen(),ids=myV().map(v=>v.id);if(ids.some(i=>!s.includes(i)))localStorage.setItem('zvs_'+me,JSON.stringify([...s,...ids]))}
+
+/* ---------- عجلة الحظ ---------- */
+const WI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f9f00" stroke-width="2" stroke-linecap="round" style="vertical-align:-4px"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>';
+const WDEF=[{l:'طلب مجاني',c:'#0b0b0b',w:0,k:'freeord',v:0},{l:'توصيل مجاني',c:'#5f9f00',w:35,k:'freedel',v:0},{l:'خدمة مجانا',c:'#7cb518',w:75,k:'freesvc',v:0},{l:'توصيل + خدمة',c:'#3d6b00',w:25,k:'freedelsvc',v:0},{l:'خصم 20%',c:'#8ab834',w:3,k:'pct',v:20},{l:'خصم 30%',c:'#2f4f0a',w:3,k:'pct',v:30},{l:'خصم 60%',c:'#a3d100',w:3,k:'pct',v:60}];
+const wPr=()=>{const w=C.meta&&C.meta.wheel;return w&&Array.isArray(w.prizes)&&w.prizes.length>=2?w.prizes:null};
+const wDay=()=>{const d=new Date();return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()};
+const wSid=()=>me+'_'+wDay();
+const wDone=()=>!!(me&&C.spins&&C.spins[wSid()]);
+const wheelDot=()=>FB_ON&&me&&wPr()&&!wDone()?'<span class="vbdg">1</span>':'<i>‹</i>';
+const wPct=(a,i)=>{const t=a.reduce((x,p)=>x+Math.max(0,+p.w||0),0);return t>0?(Math.max(0,+a[i].w||0)/t*100):0};
+const wLbl=p=>p.l||'';
+function wheel(){const u=U();if(!u)return login();const pr=wPr();
+ if(!FB_ON)return '<h2>عجلة الحظ</h2><div class="card muted">العجلة متاحة بعد تسجيل الدخول.</div>';
+ if(!pr)return '<h2>عجلة الحظ</h2><div class="card muted" style="text-align:center">العجلة لسه متجهزتش. جرّب بعدين.</div>';
+ const n=pr.length,seg=360/n,fills=pr.map((p,i)=>(p.c||'#5f9f00')+' '+(i*seg)+'deg '+((i+1)*seg)+'deg').join(',');
+ const lb=pr.map((p,i)=>`<span style="transform:rotate(${i*seg+seg/2-90}deg)">${esc(wLbl(p))}</span>`).join('');
+ const ok=wDone();
+ return `<h2>عجلة الحظ</h2><div class="card"><div class="wh"><div class="whw"><svg class="whp" viewBox="0 0 22 26"><path d="M11 26L1 6a11 11 0 1 1 20 0z" fill="#b6e23a" stroke="#0b0b0b" stroke-width="2"/></svg><div class="whd" id="whd" style="background:conic-gradient(${fills})">${lb}</div><div class="whc"><svg width="22" height="22" viewBox="0 0 24 24" fill="#b6e23a"><path d="M12 2l2.6 6.4L21 9l-5 4.5L17.5 20 12 16.6 6.5 20 8 13.5 3 9l6.4-.6z"/></svg></div></div>
+ <div id="whr" style="width:100%">${ok?'<div class="whr">لفّيت العجلة النهاردة<small>ارجع بكرة لفرصة جديدة. جايزتك في قسائمي.</small></div>':''}</div>
+ <button class="btn" id="whb" style="width:100%" ${ok?'disabled':''} onclick="wSpin()">${ok?'تم اللف النهاردة':'لف العجلة'}</button>
+ <div class="muted" style="font-size:12px;text-align:center">لفة واحدة كل يوم لكل حساب. الجوايز بتتحط في قسائمي وتتستخدم مرة واحدة.</div></div></div>`}
+let wBusy=0;
+async function wSpin(){if(wBusy||!me||!FB_ON)return;const pr=wPr();if(!pr)return toast('العجلة لسه متجهزتش');if(wDone())return toast('لفّيت النهاردة، ارجع بكرة');
+ const tot=pr.reduce((x,p)=>x+Math.max(0,+p.w||0),0);if(!(tot>0))return toast('العجلة مش متظبطة');
+ const rb=new Uint32Array(1);crypto.getRandomValues(rb);let r=rb[0]/4294967296*tot,pi=0;for(let i=0;i<pr.length;i++){const w=Math.max(0,+pr[i].w||0);if(w>0&&r<w){pi=i;break}r-=w;if(i===pr.length-1)pi=pr.map(p=>+p.w>0).lastIndexOf(true)}
+ const p=pr[pi],F=firebase.firestore(),sid=wSid(),ts=Date.now();wBusy=1;$('#whb')&&($('#whb').disabled=true);
+ const v={uid:me,kind:p.k,used:false,ts,exp:ts+7*864e5,title:'جايزة عجلة الحظ',wheel:sid};if(p.k==='pct'||p.k==='amt')v.val=+p.v||0;
+ try{const b=F.batch();b.set(F.collection('spins').doc(sid),{uid:me,pi,ts});b.set(F.collection('vouchers').doc('w_'+sid),v);await b.commit()}
+ catch(e){wBusy=0;console.warn(e);$('#whb')&&($('#whb').disabled=false);return toast('تعذر اللف دلوقتي، جرّب تاني')}
+ C.spins[sid]={uid:me,pi,ts};C.vouchers['w_'+sid]=v;
+ const seg=360/pr.length,jit=(Math.random()-.5)*seg*.6,tgt=360*6+(360-(pi*seg+seg/2))+jit,d=$('#whd');if(d){d.style.transform=`rotate(${tgt}deg)`}
+ setTimeout(()=>{wBusy=0;const e=$('#whr');if(e)e.innerHTML=`<div class="whr">${esc(wLbl(p))}<small>اتضافت في قسائمي. استخدمها في طلبك الجاي.</small></div>`;const b=$('#whb');if(b){b.disabled=true;b.textContent='تم اللف النهاردة'}sched()},4400)}
+function wheelAdmin(){if(U()?.role!=='admin')return '';const pr=(wPr()||WDEF).map(p=>({...p}));window._wp=pr;
+ const rows=pr.map((p,i)=>`<div class="wad"><input value="${esc(p.l)}" oninput="_wp[${i}].l=this.value"><input type="color" value="${p.c||'#5f9f00'}" oninput="_wp[${i}].c=this.value" style="padding:2px"><select onchange="_wp[${i}].k=this.value;wrRender()">${[['freeord','طلب مجاني'],['freedel','توصيل'],['freesvc','خدمة'],['freedelsvc','توصيل+خدمة'],['pct','نسبة %']].map(k=>`<option value="${k[0]}" ${p.k===k[0]?'selected':''}>${k[1]}</option>`).join('')}</select><input type="number" min="0" value="${p.w}" oninput="_wp[${i}].w=+this.value;wrPct()" title="الوزن"><button class="btn s o" onclick="_wp.splice(${i},1);wrRender()">×</button></div>${p.k==='pct'?`<div class="row" style="margin:-4px 0 8px"><span class="muted sp">نسبة الخصم %</span><input type="number" min="1" max="100" value="${p.v||0}" style="width:80px;margin:0" oninput="_wp[${i}].v=+this.value"></div>`:''}<div class="muted" style="font-size:12px;margin:-4px 0 8px" data-wp="${i}"></div>`).join('');
+ setTimeout(wrPct,0);
+ return `<div class="card"><h3 style="margin-top:0">عجلة الحظ</h3><div class="muted" style="font-size:12px;margin-bottom:8px">لكل جايزة وزن. النسبة الفعلية = الوزن ÷ مجموع الأوزان. وزن 0 يعني عمرها ما هتطلع.</div>${rows}<div class="row" style="gap:8px"><button class="btn s o" onclick="_wp.push({l:'جايزة جديدة',c:'#5f9f00',w:1,k:'freedel',v:0});wrRender()">إضافة جايزة</button><span class="sp"></span><b id="wtot"></b></div><button class="btn" style="width:100%;margin-top:10px" onclick="wrSave()">حفظ العجلة</button></div>`}
+function wrRender(){const e=document.querySelector('.card h3');render()}
+function wrPct(){const a=window._wp||[];const t=a.reduce((x,p)=>x+Math.max(0,+p.w||0),0);document.querySelectorAll('[data-wp]').forEach(e=>{const i=+e.dataset.wp;e.textContent='نسبة الظهور: '+(t>0?(Math.max(0,+a[i].w||0)/t*100).toFixed(1):'0')+'%'});const x=document.getElementById('wtot');if(x)x.textContent='مجموع الأوزان: '+t}
+async function wrSave(){const a=window._wp||[];if(a.length<2||a.length>12)return toast('عدد الجوايز بين 2 و 12');if(!a.some(p=>+p.w>0))return toast('لازم جايزة واحدة على الأقل وزنها أكبر من 0');
+ for(const p of a){if(!String(p.l||'').trim())return toast('اكتب اسم لكل جايزة');if(!(+p.w>=0))return toast('الوزن لازم يكون رقم');if(p.k==='pct'&&!(+p.v>=1&&+p.v<=100))return toast('نسبة الخصم بين 1 و 100')}
+ const prizes=a.map(p=>{const o={l:String(p.l).trim().slice(0,24),c:p.c||'#5f9f00',w:+p.w,k:p.k};if(p.k==='pct')o.v=+p.v;return o});
+ try{await firebase.firestore().collection('meta').doc('wheel').set({prizes});toast('اتحفظت العجلة ✓')}catch(e){toast('⚠️ مقدرتش أحفظ')}}
 function vch(){vMark();const u=U();if(!u)return login();return `<h2>🎟️ قسائمي</h2><div class="card">${vchCard()}</div>`}
 function vchCard(){if(!FB_ON)return '<div class="muted">القسائم متاحة بعد تسجيل الدخول.</div>';const l=myV().sort((a,b)=>(vOk(b)-vOk(a))||b.ts-a.ts);if(!l.length)return '<div class="muted" style="text-align:center;padding:8px">مفيش قسائم دلوقتي</div>';
  return l.map(v=>{const ok=vOk(v),st=v.used?'مستخدمة':ok?'متاحة':'منتهية';return `<div class="tkt ${ok?'':'used'}" style="margin-bottom:8px"><span class="tki">${PMI.tk}</span><div class="sp"><b>${vTitle(v)}</b><div class="muted">${esc(vSub(v))}</div></div><span class="tkb">${st}</span></div>`}).join('')+(l.some(vOk)?'<div class="muted" style="font-size:12px;margin-top:4px">اضغط «استخدام» في السلة عشان تتطبق على طلبك.</div>':'')}
-function calc(){const u=U(),s=sub();const sv=selVch();let del=sv&&sv.kind==='freedel'?0:DELIVERY,off=0,voff=0;if(coupon){const c=COUPONS[coupon]||(couponD&&couponD.code===coupon?couponD:null);if(c&&s>=(c.min||0))off=c.kind==='pct'?Math.min(Math.round(s*Math.min(+c.off,100)/100),s):Math.min(+c.off,s)}if(sv&&sv.kind==='amt')voff=Math.min(+sv.val||0,Math.max(0,s-off));if(sv&&sv.kind==='pct')voff=Math.min(Math.round(s*Math.min(+sv.val||0,100)/100),Math.max(0,s-off));return{s,del,off,voff,fee:SERVICE_FEE,total:Math.max(0,s-off-voff)+del+SERVICE_FEE}}
+function calc(){const u=U(),s=sub();const sv=selVch();let del=sv&&(sv.kind==='freedel'||sv.kind==='freedelsvc'||sv.kind==='freeord')?0:DELIVERY,fee=sv&&(sv.kind==='freesvc'||sv.kind==='freedelsvc'||sv.kind==='freeord')?0:SERVICE_FEE,off=0,voff=0;if(coupon){const c=COUPONS[coupon]||(couponD&&couponD.code===coupon?couponD:null);if(c&&s>=(c.min||0))off=c.kind==='pct'?Math.min(Math.round(s*Math.min(+c.off,100)/100),s):Math.min(+c.off,s)}if(sv&&sv.kind==='freeord')voff=Math.max(0,s-off);if(sv&&sv.kind==='amt')voff=Math.min(+sv.val||0,Math.max(0,s-off));if(sv&&sv.kind==='pct')voff=Math.min(Math.round(s*Math.min(+sv.val||0,100)/100),Math.max(0,s-off));return{s,del,off,voff,fee,total:Math.max(0,s-off-voff)+del+fee}}
 function cartv(){setTimeout(bgInit,0);const ids=Object.keys(cart.items);if(!ids.length)return '<div class="card">السلة فاضية</div>';const u=U(),c=calc();
  const cw=isOpen(R(cart.rid))?'':`<div class="card" style="border:2px solid #d32f2f;color:#d32f2f"><b>${closedMsg(R(cart.rid))}</b><div class="muted">مينفعش تكمّل الطلب دلوقتي.</div></div>`;
  return cw+`<div class="card"><h3>سلتك</h3>${ids.map(i=>{const x=cart.items[i];return `<div class="row" style="margin-bottom:8px"><span class="sp">${esc(x.n)}</span><button class="btn s o" onclick="qty('${i}',-1)">−</button><b>${x.q}</b><button class="btn s o" onclick="qty('${i}',1)">＋</button><span style="width:60px;text-align:left">${x.p*x.q} ج</span></div>`}).join('')}</div>
  ${vcCard()}${pubCpnCard()}
  <div class="card"><label>كود الخصم</label><div class="row"><input id="cp" value="${coupon||''}" placeholder="اكتب كود الخصم بتاعك هنا" style="margin:0"><button class="btn s" onclick="applyC()">تطبيق</button></div></div>
- <div class="card"><div class="row"><span class="sp">المجموع</span>${c.s} ج</div><div class="row"><span class="sp">التوصيل ${selVch()&&selVch().kind==='freedel'?'🎟️ قسيمة توصيل مجاني':''}</span>${c.del} ج</div><div class="row"><span class="sp">رسوم الخدمة</span>${c.fee} ج</div>${c.off?`<div class="row" style="color:var(--ok)"><span class="sp">خصم الكوبون</span>-${c.off} ج</div>`:''}${c.voff?`<div class="row" style="color:var(--ok)"><span class="sp">🎟️ ${vTitle(selVch())}</span>-${c.voff} ج</div>`:''}<hr><div class="row"><b class="sp">الإجمالي</b><b class="price">${c.total.toFixed(2)} ج</b></div></div>
+ <div class="card"><div class="row"><span class="sp">المجموع</span>${c.s} ج</div><div class="row"><span class="sp">التوصيل </span>${c.del} ج</div><div class="row"><span class="sp">رسوم الخدمة</span>${c.fee} ج</div>${c.off?`<div class="row" style="color:var(--ok)"><span class="sp">خصم الكوبون</span>-${c.off} ج</div>`:''}${c.voff?`<div class="row" style="color:var(--ok)"><span class="sp">🎟️ ${vTitle(selVch())}</span>-${c.voff} ج</div>`:''}<hr><div class="row"><b class="sp">الإجمالي</b><b class="price">${c.total.toFixed(2)} ج</b></div></div>
  <div class="card"><label>عنوان التوصيل</label><input id="ad" value="${esc(u?.address||'')}" placeholder="اكتب العنوان أو استخدم موقعك"><button class="locb" onclick="geoCart()">${PMI.loc}<span>استخدم موقعي الحالي</span></button>${payBox()}</div>
  ${pm!=='cash'&&payNum(R(cart.rid))?'':'<button class="btn" style="width:100%" onclick="place()">تأكيد الطلب</button>'}`}
 function pubCpnCard(){if(coupon||!cart.rid||!FB_ON)return '';const r=R(cart.rid),p=r&&r.pubCpn;if(!p||(p.exp&&p.exp<Date.now())||sub()<(+p.min||0))return '';if(myV().some(v=>vOk(v)&&v.code===p.code&&(!v.rid||v.rid===cart.rid)))return '';
@@ -810,9 +854,9 @@ function setSt(id,s){const o=db.orders.find(x=>x.id===id);o.status=s;if(s==='out
 /* ---------- الأدمن ---------- */
 let atab='req';
 function admin(){if(U()?.role!=='admin')return home();const p=db.restaurants.filter(r=>!r.verified);
- return `<h2>👑 لوحة تحكم المالك</h2><div class="tabs">${[['req','طلبات الانضمام'],['users','الحسابات'],['sup','💬 الدعم'],['vch','🎟️ القسائم'],['data','البيانات']].map(t=>`<button class="btn s ${atab==t[0]?'':'o'}" onclick="atab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+
+ return `<h2>👑 لوحة تحكم المالك</h2><div class="tabs">${[['req','طلبات الانضمام'],['users','الحسابات'],['sup','💬 الدعم'],['vch','🎟️ القسائم'],['wheel','عجلة الحظ'],['data','البيانات']].map(t=>`<button class="btn s ${atab==t[0]?'':'o'}" onclick="atab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`+
  (atab=='req'?(p.map(r=>`<div class="card"><b>${rl(r,esc(r.name))}</b><div class="muted">${esc(r.phone||'')} · ${ul(r.ownerId,esc(db.users.find(u=>u.id===r.ownerId)?.email||''))}</div><button class="btn s g" onclick="verify('${r.id}',1)">✓ توثيق وقبول</button> <button class="btn s x" onclick="verify('${r.id}',0)">رفض</button></div>`).join('')||'<div class="card muted">مفيش طلبات انضمام جديدة</div>'):
- atab=='users'?usersTab():atab=='sup'?supInbox()+supAdmin():atab=='vch'?vchAdmin():
+ atab=='users'?usersTab():atab=='sup'?supInbox()+supAdmin():atab=='vch'?vchAdmin():atab=='wheel'?wheelAdmin():
  `<div class="card"><h3>🗂 الأقسام</h3><div class="osws">${allCats().map(c=>`<span class="tag">${c[0]} ${esc(c[1])}</span>`).join('')}</div><div class="row"><input id="ncn" class="sp" placeholder="اسم قسم جديد (مثال: عصاير)"><input id="nce" placeholder="أيقونة" style="width:70px;flex:none"><button class="btn s" onclick="addCat()">إضافة</button></div></div><div class="card"><h3>الإجمالي</h3><div>👥 مستخدمين: <b>${db.users.length}</b> · 🍽️ مطاعم موثقة: <b>${db.restaurants.filter(r=>r.verified).length}</b> · 🧾 طلبات: <b>${db.orders.length}</b></div><div class="price" style="margin-top:6px">مبيعات كلية: ${mny(db.orders.reduce((a,o)=>a+o.total,0).toFixed(2)+' ج')}</div></div>`+db.restaurants.filter(r=>r.verified).map(r=>{const os=db.orders.filter(o=>o.rid===r.id);return `<div class="card"><b>${rl(r,r.icon+' '+esc(r.name))}</b>${bd(r)} <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn s ${r.redOff?'o':''}" onclick="redt('${r.id}')">${r.redOff?'🔴 رجّع التوثيق الأحمر':'🔴 شيل التوثيق الأحمر'}</button><span class="tag">${hasBadge(r)?(isTop(r)?'العلامة: 🔵 زرقاء (الأول في الطلبات)':'العلامة: 🔴 حمراء'):'بدون علامة (الستوري مقفول)'}</span></div><div class="muted">طلبات: ${os.length} · مبيعات: ${mny(os.reduce((a,o)=>a+o.total,0).toFixed(2)+' ج')} · أصناف بالمنيو: ${r.menu.length} · المالك: ${esc(db.users.find(u=>u.id===r.ownerId)?.email||'—')}</div></div>`}).join(''))}
 const myRestBy=u=>db.restaurants.find(r=>r.ownerId===u.id);
 function verify(id,ok){if(ok)R(id).verified=true;else db.restaurants=db.restaurants.filter(r=>r.id!==id);save();render()}
