@@ -1172,7 +1172,7 @@ function geoQ(t){t=String(t||'').trim();if(t.length<4)return Promise.resolve(nul
  return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=eg&q='+encodeURIComponent(t)).then(r=>r.json()).then(j=>{const c=j&&j[0]?[+j[0].lat,+j[0].lon]:null;GQ[t]=c;if(c)try{localStorage.setItem('gq_'+t,JSON.stringify(c))}catch(e){}updMap();return c}).catch(()=>null)}
 const ptS=o=>{const r=R(o.rid)||{};if(r.lat&&r.lng)return [r.lat,r.lng];const k=String(r.address||'').trim(),c=GQ[k];if(c===undefined)geoQ(k);return c||null};
 const ptH=o=>{if(o.lat&&o.lng)return [o.lat,o.lng];const k=String(o.addr||'').trim(),c=GQ[k];if(c===undefined)geoQ(k);return c||null};
-const mapHTML=o=>o.status!=='done'?`<div class="mapbox"><div id="mslot" style="position:absolute;inset:0"></div><button class="mbx" onclick="mapFull(true)" aria-label="تكبير الخريطة">⛶</button></div><div class="muted" id="mdist" style="text-align:center"></div>`:'';
+const mapHTML=o=>o.status!=='done'?`<div class="mapbox"><div id="mslot" style="position:absolute;inset:0"></div><button class="mbx" onclick="mapFull(true)" aria-label="تكبير الخريطة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="muted" id="mdist" style="text-align:center"></div>`:'';
 function mountMap(){const o=db.orders.find(x=>x.id===view.id),sl=document.getElementById('mslot');if(!o||!sl||typeof L==='undefined')return;
  if(!MAP.el){MAP.el=document.createElement('div');MAP.el.style.cssText='position:absolute;inset:0'}
  sl.appendChild(MAP.el);
