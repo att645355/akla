@@ -7,7 +7,7 @@
 :root{--m:#5f9f00;--d:#14170f;--g:#f4f4f7;--ok:#16a34a}
 *{box-sizing:border-box;font-family:system-ui,Tahoma,Arial,sans-serif}
 body{margin:0;background:var(--g);color:var(--d)}
-header{background:#0b0b0b;color:#fff;border-bottom:2px solid #7fc400;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header{flex-wrap:wrap;background:#0b0b0b;color:#fff;border-bottom:2px solid #7fc400;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
 header h1{margin:0;font-size:22px;flex:1;cursor:pointer;display:flex;align-items:center;gap:8px;color:#b6e23a}header h1 img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}.hero{background:radial-gradient(circle at 80% 30%,#2c3a10 0,#0b0b0b 70%);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px;overflow:hidden;border:1px solid #2a3a0a}.hero img{width:46%;max-width:210px;flex:none;filter:drop-shadow(0 6px 10px #0009)}.hero b{display:block;font-size:20px;color:#b6e23a;line-height:1.35}.hero span{font-size:13px;color:#d6d6d6}
 header button{background:#fff3;color:#fff;border:0;border-radius:20px;padding:8px 14px;font-size:15px}
 header .hbp{display:inline-flex;align-items:center;gap:7px;padding:4px;padding-inline-end:13px;border-radius:999px;background:#ffffff2e;font-weight:700;font-size:14px;cursor:pointer}
@@ -91,7 +91,7 @@ select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-siz
 @keyframes mkpulse{0%{transform:scale(.45);opacity:.9}75%{transform:scale(1.55);opacity:0}100%{transform:scale(1.55);opacity:0}}
 .mkc .mkb{position:absolute;inset:7px;border-radius:50%;background:#fff;border:2.5px solid var(--m);box-shadow:0 2px 8px #0005;display:flex;align-items:center;justify-content:center}
 .mkc .mkr{display:flex;transition:transform .45s linear}
-.mapbox .leaflet-tile-pane{filter:grayscale(.6) saturate(.7) brightness(1.05) contrast(.9)}.mkh .mkb2{width:100%;height:100%;border-radius:50%;background:#fff;border:2.5px solid #1e88e5;box-shadow:0 2px 8px #0005;display:flex;align-items:center;justify-content:center;font-size:17px}
+.mapbox .leaflet-tile-pane{filter:grayscale(.6) saturate(.7) brightness(1.05) contrast(.9)}.ob{flex:0 0 100%;display:flex;align-items:center;gap:8px;background:#5f9f00;color:#fff;border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;margin-top:-2px}.ob b{font-weight:700}.ob .sp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ob .obd{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffffff55;flex:none}.ob svg{flex:none}.nbd.dot{min-width:9px;height:9px;padding:0;font-size:0}.mkh .mkb2{width:100%;height:100%;border-radius:50%;background:#fff;border:2.5px solid #1e88e5;box-shadow:0 2px 8px #0005;display:flex;align-items:center;justify-content:center;font-size:17px}
 .mapbox .mbx{position:absolute;bottom:12px;inset-inline-end:12px;z-index:600;width:38px;height:38px;border-radius:12px;background:#fff;border:0;box-shadow:0 2px 8px #0004;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #mapfs{position:fixed;inset:0;z-index:99998;background:#dfe3e6}
 #mapfs .fx{position:absolute;top:14px;inset-inline-start:14px;z-index:1001;width:44px;height:44px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px #0005;font-size:17px;cursor:pointer}
@@ -202,7 +202,7 @@ main{padding-bottom:120px!important}
 .pwm{display:flex;align-items:center;gap:4px;min-height:18px;margin:0 0 4px}.pwm i{flex:none;width:34px;height:5px;border-radius:3px}.pwm span{font-size:12px;margin-right:6px}.aterm{color:#8e8e8e;font-size:12px;margin:12px 0 0}
 .authv header{}html,body{overflow-x:hidden;max-width:100%}main{overflow-x:hidden}main>*{min-width:0;max-width:100%}.card{min-width:0;overflow-wrap:anywhere}.tabs{max-width:100%;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.row{min-width:0}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head><body>
-<header><h1 onclick="go('home')"><img src="assets/olive-512.png" alt="">زتونة</h1><span id="hb"></span><div id="ab"></div></header>
+<header><h1 onclick="go('home')"><img src="assets/olive-512.png" alt="">زتونة</h1><span id="hb"></span><div id="ab"></div><div id="ob" style="flex:0 0 100%;display:none"></div></header>
 <main id="app"></main><div id="sf"></div><div id="bar"></div>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
@@ -296,13 +296,26 @@ const myRest=()=>db.restaurants.find(r=>r.ownerId===me);
 function beep(){try{const A=window.AudioContext||window.webkitAudioContext;beep.ctx=beep.ctx||new A();const c=beep.ctx;if(c.state==='suspended')c.resume();const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.35,c.currentTime);o.start();o.frequency.exponentialRampToValueAtTime(1320,c.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.7);o.stop(c.currentTime+.7)}catch(e){}}
 let seenOrders=null,seenAsg=null;
 const akey=o=>o.id+'|'+o.cid+'|'+o.cts+'|'+o.creq;
+
+const OST={placed:'تم استلام طلبك',prep:'المتجر بيحضّر طلبك',cour:'مندوب قبل طلبك',out:'طلبك في الطريق إليك',done:'تم تسليم طلبك'};
+const ordStage=o=>o.status==='done'?'done':o.status==='out'?'out':(o.cid&&o.creq==='ok')?'cour':o.status==='prep'?'prep':'placed';
+const unrGet=()=>{try{return JSON.parse(localStorage.getItem('unr_'+me)||'[]')}catch(e){return []}};
+const unrSet=a=>{try{localStorage.setItem('unr_'+me,JSON.stringify(a))}catch(e){}};
+function ordWatch(){if(!me||(FB_ON&&!loaded))return;const u=U();if(!u)return;const un=unrGet();let ch=false;
+ db.orders.filter(o=>o.uid===me).forEach(o=>{const k='ost_'+me+'_'+o.id,st=ordStage(o),old=localStorage.getItem(k);if(old===null){try{localStorage.setItem(k,st)}catch(e){}return}if(old!==st){try{localStorage.setItem(k,st)}catch(e){}if(!(view.n==='track'&&view.id===o.id)){toast(OST[st]);if(!un.includes(o.id))un.push(o.id)}ch=true}});
+ if(view.n==='track'&&un.includes(view.id)){un.splice(un.indexOf(view.id),1);ch=true}if(ch)unrSet(un)}
+function obar(){const e=document.getElementById('ob');if(!e)return;const u=U();const a=u&&me?db.orders.filter(o=>o.uid===me&&o.status!=='done').sort((x,y)=>(+y.ts||0)-(+x.ts||0)):[];
+ if(!a.length||(view.n==='track'&&a.some(o=>o.id===view.id))||document.body.classList.contains('authv')){e.style.display='none';e.innerHTML='';return}
+ const o=a[0],st=ordStage(o),un=unrGet().some(id=>a.some(x=>x.id===id)),eta=(()=>{if(!o.prep)return '';const tot=o.prep+(o.dlv||0),el=Math.floor((Date.now()-(o.prepAt||Date.now()))/60000);return ' · باقي حوالي '+Math.max(0,tot-el)+' دقيقة'})();
+ e.style.display='block';e.innerHTML=`<div class="ob" onclick="go('track',{id:'${o.id}'})">${un?'<i class="obd"></i>':''}<span class="sp"><b>${esc(OST[st])}</b>${eta}${a.length>1?' · +'+(a.length-1)+' طلب':''}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></div>`}
+setInterval(()=>{if(view.n!=='track')obar()},30000);
 function checkNewOrders(){if(FB_ON&&!loaded)return;const ids=new Set(db.orders.map(o=>o.id)),ak=new Set(db.orders.filter(o=>o.cid).map(akey));
  if(seenOrders===null){seenOrders=ids;seenAsg=ak;return}
  const fresh=db.orders.filter(o=>!seenOrders.has(o.id)),ch=db.orders.filter(o=>o.cid&&!seenAsg.has(akey(o)));seenOrders=ids;seenAsg=ak;const r=myRest(),u=U();
  if(r&&fresh.some(o=>o.rid===r.id)){beep();setTimeout(beep,750);toast('🔔 طلب جديد عندك!')}
  const fa=ch.filter(o=>o.cid===me&&o.creq==='pending'&&u&&u.courier);if(fa.length){beep();setTimeout(beep,600);setTimeout(beep,1200);cnote(fa[0])}
  if(r){const a=ch.find(o=>o.rid===r.id&&(o.creq==='ok'||o.creq==='no'));if(a){beep();toast(a.creq==='ok'?'✅ '+wu(a.cid).name+' قبل الطلب':'❌ '+wu(a.cid).name+' رفض الطلب، اختار مندوب تاني')}}
- const mo=ch.find(o=>o.uid===me&&o.creq==='ok');if(mo)toast('🛵 طلبك مع المندوب '+wu(mo.cid).name)}
+}
 function cnote(o){const r=R(o.rid)||{};const e=document.createElement('div');e.className='cn';e.innerHTML=`<b>🛵 طلب توصيل جديد ليك!</b><div>🍴 ${esc(r.name||'')} ← 📍 ${esc(o.addr)}</div><div class="muted" style="color:#bbb">اضغط للقبول أو الرفض</div>`;e.onclick=()=>{e.remove();go('courier')};document.body.appendChild(e);setTimeout(()=>e.remove(),15000);try{if(window.Notification&&Notification.permission==='granted')new Notification('🛵 طلب جديد من '+(r.name||''),{body:o.addr})}catch(x){}}
 function go(n,p){imgData=null;pIcon=null;view={n,...p};render();window.scrollTo(0,0)}
 function deepLink(){try{const q=new URLSearchParams(location.search),rid=q.get('r'),uid=q.get('u');
@@ -388,7 +401,7 @@ function render(){if(typeof wBusy!=='undefined'&&wBusy&&view.n==='wheel')return;
  db=load();migrate();if(!db.banned)db.banned={emails:[],phones:[]};{const bu=U();if(bu&&bu.role!=='admin'&&isBanned(bu)){if(FB_ON)fbAuth.signOut();else{me=null;localStorage.removeItem('ekla_me')}me=null;view={n:'login'};setTimeout(()=>toast('⛔ الحساب ده محظور'),100)}}const u=U();
  $('#hb').innerHTML=u?``:`<button onclick="go('login')">تسجيل دخول</button>`;document.body.classList.toggle('authv',['login','signup','gsetup','vfy'].includes(view.n));
  const f={gsetup,vfy,sedit,jreq,settings,schat,chat,courier,cdet,uprof,allrs,rdet,regstore,home,login,signup,rest,cartv,account,track,orders,dash,admin,vch,wheel}[view.n]||home;
- abar();$('#app').innerHTML=f()+supBox();if(view.n==='allrs'){document.body.style.overflow='hidden';window._arH=1}else if(window._arH){document.body.style.overflow='';window._arH=0}if(_fk){const n=document.getElementById(_fk.id);if(n&&n!==document.activeElement){if(n.value===''||n.value===_fk.v){n.value=_fk.v;try{n.focus({preventScroll:true});n.setSelectionRange(_fk.s,_fk.e)}catch(e){}}}}$('#sf').innerHTML=sfHTML();scSync();if(view.n==='schat')updSc();gpsSync();if(view.n==='track')mountMap();else{const _fs=document.getElementById('mapfs');if(_fs){_fs.remove();document.body.style.overflow=''}}chatSync();if(view.n==='chat')updMsgs();if(view.n==='schat')updSc();
+ ordWatch();abar();$('#app').innerHTML=f()+supBox();obar();if(view.n==='allrs'){document.body.style.overflow='hidden';window._arH=1}else if(window._arH){document.body.style.overflow='';window._arH=0}if(_fk){const n=document.getElementById(_fk.id);if(n&&n!==document.activeElement){if(n.value===''||n.value===_fk.v){n.value=_fk.v;try{n.focus({preventScroll:true});n.setSelectionRange(_fk.s,_fk.e)}catch(e){}}}}$('#sf').innerHTML=sfHTML();scSync();if(view.n==='schat')updSc();gpsSync();if(view.n==='track')mountMap();else{const _fs=document.getElementById('mapfs');if(_fs){_fs.remove();document.body.style.overflow=''}}chatSync();if(view.n==='chat')updMsgs();if(view.n==='schat')updSc();
  const n=Object.values(cart.items).reduce((a,b)=>a+b.q,0);
  $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:navHTML();
 }
@@ -404,12 +417,12 @@ const NI={home:SVGI('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>
 function navHTML(){const u=U(),k=navRole(),r=myRest();
  const nb={admin:db.restaurants.filter(x=>!x.verified&&!x.rejected).length,courier:db.orders.filter(o=>o.cid===me&&o.creq==='pending'&&o.status!=='done').length,
   dash:(r?db.orders.filter(o=>o.rid===r.id&&o.status==='placed'&&(+o.ts||0)>(+localStorage.getItem('ordSeen_'+me)||0)).length:0)+(typeof inboxUn==='function'?inboxUn():0),
-  orders:me?db.orders.filter(o=>o.uid===me&&o.status!=='done').length:0};
+  orders:me?db.orders.filter(o=>o.uid===me&&o.status!=='done').length:0};const unD=me&&unrGet().length>0;
  const it=[['home',NI.home,'الرئيسية',0,['home','rest']]];
  it.push(k==='admin'?['admin',NI.admin,'الإدارة',nb.admin,['admin','cdet']]:k==='courier'?['courier',NI.scoot,'مهامي',nb.courier,['courier']]:k==='dash'?['dash',NI.chart,'لوحة التحكم',nb.dash,['dash','chat']]:['orders',NI.orders,'طلباتي',nb.orders,['orders','track']]);
  it.push(['account',NI.user,'حسابي',0,['account','uprof','login','signup']]);
  if(me&&!r&&u&&!isSt(u)&&!u.courier)it.push(['regstore',NI.store,'متجر',0,['regstore']]);
- return `<nav class="nav">${it.map(x=>`<a class="${x[4].includes(view.n)?'on':''}" onclick="go('${x[0]}')">${x[3]?`<i class="nbd">${x[3]>9?'9+':x[3]}</i>`:''}${x[1]}<span>${x[2]}</span></a>`).join('')}</nav>`}
+ return `<nav class="nav">${it.map(x=>`<a class="${x[4].includes(view.n)?'on':''}" onclick="go('${x[0]}')">${x[3]?`<i class="nbd">${x[3]>9?'9+':x[3]}</i>`:''}${x[0]==='orders'&&unD&&!x[3]?'<i class="nbd dot"></i>':''}${x[1]}<span>${x[2]}</span></a>`).join('')}</nav>`}
 function navRole(){const u=U();if(!u)return 'c';if(isSt(u))return 'admin';if(u.courier)return 'courier';const r=myRest();if(r&&r.verified)return 'dash';return 'c'}
 function navTab(){const k=navRole();return k==='admin'?`<a onclick="go('admin')">👑 لوحة الإدارة</a>`:k==='courier'?`<a onclick="go('courier')">🛵 مهامي</a>`:k==='dash'?`<a onclick="go('dash')">📊 لوحة التحكم</a>`:`<a onclick="go('orders')">📦 طلباتي</a>`}
 /* ---------- الرئيسية ---------- */
@@ -1183,6 +1196,7 @@ function updMap(){const o=db.orders.find(x=>x.id===view.id);if(!o||!MAP.m||view.
  const ps=ptS(o),ph=ptH(o);if(ph&&!MAP.hm)MAP.hm=L.marker(ph,{icon:icH()}).addTo(MAP.m);if(ps&&!MAP.sm)MAP.sm=L.marker(ps,{icon:pinIc('s')}).addTo(MAP.m);
  if(ps&&ph&&!MAP.rl){MAP.rl=L.polyline([ps,ph],{color:'#5f9f00',weight:4,opacity:.8,dashArray:'2 9',lineCap:'round'}).addTo(MAP.m)}
  if(!d&&!MAP.fit0&&(ps||ph)){MAP.fit0=1;const pts=[ps,ph].filter(Boolean);if(pts.length>1)MAP.m.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:17});else MAP.m.setView(pts[0],16)}
+ if(!d&&ps&&!MAP.cm&&o.cid&&o.creq==='ok'&&o.status!=='out'){MAP.cm=L.marker(ps,{icon:icC()}).addTo(MAP.m);MAP.cp=ps}
  if(d){if(w)w.style.display='none';const p=[d.lat,d.lng];if(!MAP.cm){MAP.cm=L.marker(p,{icon:icC()}).addTo(MAP.m);MAP.cp=p}else if(MAP.cp&&(MAP.cp[0]!==p[0]||MAP.cp[1]!==p[1])){const f=MAP.cp.slice();rotC(brg(f[0],f[1],p[0],p[1]));animC(f,p);MAP.cp=p}if(d.ts!==MAP.lastTs){MAP.lastTs=d.ts;if(!MAP.tr)MAP.tr=L.polyline([p],{color:'#5f9f00',weight:5,opacity:.75}).addTo(MAP.m);else MAP.tr.addLatLng(p)}
   if(!MAP.fit){MAP.fit=true;if(ph)MAP.m.fitBounds(L.latLngBounds([p,ph]),{padding:[40,40],maxZoom:17});else MAP.m.setView(p,16)}
   const e=document.getElementById('mdist');if(e){const ago=Math.round((Date.now()-d.ts)/1000),tx=(ph?'باقي حوالي '+km(d.lat,d.lng,ph[0],ph[1]).toFixed(1)+' كم · ':'')+'آخر تحديث من '+(ago<60?ago+' ث':Math.round(ago/60)+' د');e.textContent=tx;const e2=document.getElementById('mfdist');if(e2)e2.textContent=tx}}
