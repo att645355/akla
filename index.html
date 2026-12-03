@@ -647,7 +647,6 @@ function nextOwner(){if(!sv)return;sv.i++;sv.j=0;if(sv.i>=sv.q.length)return clo
 function closeSt(){clearTimeout(svT);sv=null;const e=document.getElementById('sv');if(e)e.remove()}
 function delStory(k,id,sid){const o=owner(k,id);if(!o)return;(o.stories||[]).filter(t=>t.id===sid).forEach(t=>delImg(t.iid));o.stories=(o.stories||[]).filter(t=>t.id!==sid);save();closeSt();render()}
 const stBtn=k=>`<button class="btn s" style="margin:4px" onclick="openComposer('${k}')">📸 أضف ستوري</button>`;
-const SCOL=['#5f9f00','#e1306c','#7b2ff7','#0a66c2','#118a4d','#222'];let scol=SCOL[0];
 const SCOL=['#5f9f00','#3d6b00','#0b0b0b','#7b4b94','#0a66c2','#c0392b','#b8860b','#2f4f4f'];
 const SFN=['font-family:system-ui,Tahoma,Arial,sans-serif;font-weight:700','font-family:"Noto Naskh Arabic","Traditional Arabic",Amiri,Georgia,serif;font-weight:700','font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif;font-weight:300;letter-spacing:.5px'];
 let stM='t',stC=0,stF=0,stP=null,stK='r';
