@@ -427,8 +427,8 @@ function home0(){const u=U(),vs=db.restaurants.filter(r=>r.verified);const _fv=u
  ${offSlide(vs)}
  
 
- ${row('⭐ الأكتر طلباً',topDishes(vs).map(x=>dcard(x.d,x.r,'')).join(''))}
- ${row('🆕 جديد',[...vs].sort((a,b)=>(+String(b.id).replace(/\D/g,'')||0)-(+String(a.id).replace(/\D/g,'')||0)).slice(0,8).map(rcard).join(''))}
+ ${row('الأكتر طلباً',topDishes(vs).map(x=>dcard(x.d,x.r,'')).join(''))}
+ ${row('جديد',[...vs].sort((a,b)=>(+String(b.id).replace(/\D/g,'')||0)-(+String(a.id).replace(/\D/g,'')||0)).slice(0,8).map(rcard).join(''))}
 
 
  <h3 style="margin:14px 0 6px">🍴 المطاعم</h3><div class="card" style="padding:4px 12px">${(()=>{const k=rank().slice(0,5).map(x=>x.r).filter(r=>vs.includes(r));return [...k,...vs.filter(r=>!k.includes(r))]})().map(r=>{const _k=rank().slice(0,5),_i=_k.findIndex(x=>x.r.id===r.id);return `<div class="sr"  onclick="go('rest',{id:'${r.id}'})"><div class="av sm" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="sp"><b>${esc(r.name)}${bd(r)}</b>${_i>=0?`<div style="font-weight:800;color:#5f9f00;font-size:13px">المركز #${_i+1}</div>`:''}<div class="muted">${r.menu.length} صنف · ${db.users.filter(x=>(x.follows||[]).includes(r.id)).length} متابع</div></div><i style="color:#bbb;font-style:normal;font-size:20px">‹</i></div>`}).join('')}</div>`}
