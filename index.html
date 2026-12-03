@@ -258,7 +258,7 @@ function startSync(){vgBusy=0;SUBS.forEach(f=>f());SUBS=[];CORE={};ordN=0;ordRea
  lsd(F.collection('meta').doc('cats'),'meta','cats');lsd(F.collection('meta').doc('support'),'meta','support');lsd(F.collection('meta').doc('banned'),'meta','banned');lsd(F.collection('meta').doc('wheel'),'meta','wheel');
  if(me){
   F.collection('profiles').doc(me).get().then(s=>{const adm=s.exists&&(s.data().role==='admin'||s.data().role==='sup');
-   if(adm){lsn(F.collection('users'),'users');lsn(F.collection('orders'),'orders',()=>{ordN=1;sched()});lsn(F.collection('coupons'),'coupons');lsn(F.collection('sviews'),'sviews');lsn(F.collection('vouchers'),'vouchers')}
+   if(adm){lsn(F.collection('users'),'users');lsn(F.collection('orders'),'orders',()=>{ordN=1;sched()});if(s.data().role==='admin'){lsn(F.collection('coupons'),'coupons');lsn(F.collection('sviews'),'sviews')}lsn(F.collection('vouchers'),'vouchers')}
    else{lsd(F.collection('users').doc(me),'users',me);CORE.users=0;
     ['uid','cid','oid'].forEach(f=>lsn(F.collection('orders').where(f,'==',me),'orders',()=>{ordN++;sched()}));lsn(F.collection('coupons').where('oid','==',me),'coupons');lsn(F.collection('sviews').where('oid','==',me),'sviews');lsn(F.collection('vouchers').where('uid','==',me),'vouchers')}
    lsn(F.collection('spins').where('uid','==',me),'spins');sched()}).catch(()=>sched())}
@@ -275,9 +275,9 @@ function flush(){if(!FS||!me)return;const adm=isStaffId(),own=isAdminId();
  db.orders.forEach(o=>{if(!adm&&o.uid!==me&&o.oid!==me&&o.cid!==me)return;const{id,...d}=o;put('orders',id,d)});
  if(adm){if(own){Object.keys(C.stores).forEach(id=>{if(!db.restaurants.some(r=>r.id===id))FS.collection('stores').doc(id).delete().catch(werr)});
   put('meta','cats',{list:allCats().map(c=>({e:c[0],n:c[1]}))});put('meta','support',db.support||{})}put('meta','banned',db.banned);
-  (db.coupons||[]).forEach(c=>{const{id,...d}=c;put('coupons',id,d)})}
+  if(own)(db.coupons||[]).forEach(c=>{const{id,...d}=c;put('coupons',id,d)})}
  else (db.coupons||[]).forEach(c=>{if(c.oid===me){const{id,...d}=c;put('coupons',id,d)}});
- (db.reviews||[]).forEach(v=>{if(v.uid===me||adm){const{id,...d}=v;put('reviews',id,d)}})}
+ (db.reviews||[]).forEach(v=>{if(v.uid===me||own){const{id,...d}=v;put('reviews',id,d)}})}
 function save(){saveLocal();if(FB_ON&&loaded)flush()}
 async function bannedDoc(){try{const d=await firebase.firestore().collection('meta').doc('banned').get();if(d.exists)return d.data()}catch(e){}return C.meta.banned||db.banned||{emails:[],phones:[]}}
 async function ensureProfile(u){if(!u||ensureProfile.busy===u.uid||C.profiles[u.uid])return;const isG=(u.providerData||[]).some(p=>p.providerId==='google.com');if(isG){if(view.n!=='gsetup')go('gsetup');return}if(!u.emailVerified){if(view.n!=='vfy')go('vfy');return}ensureProfile.busy=u.uid;const em=(u.email||'').toLowerCase();let P=window.pendSU&&window.pendSU.e===em?window.pendSU:null;if(!P){try{const q=JSON.parse(localStorage.getItem('pendSU')||'null');if(q&&q.e===em)P=q}catch(x){}}
