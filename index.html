@@ -401,20 +401,20 @@ let sq='',sf='all';
 const CATS=[['🍕','بيتزا'],['🍰','حلويات'],['🌯','شاورما'],['🍛','كشري'],['🍔','برجر'],['🍗','فراخ'],['☕','كوفي']];
 const allCats=()=>db.cats&&db.cats.length?db.cats:CATS;
 let dCat=null;
-const FIL=[['all','الكل'],['r','مطاعم'],['d','أكل'],['u','ناس']];
+const FIL=[['all','الكل'],['r','مطاعم'],['d','أكل']];
 function schHTML(){return `<div class="sch">${FIL.map(f=>`<button class="${sf==f[0]?'on':''}" onclick="sf='${f[0]}';srch()">${f[1]}</button>`).join('')}</div><div class="sch">${allCats().map(c=>`<button class="${nz(sq)==nz(c[1])?'on':''}" onclick="sq='${c[1]}';var i=document.getElementById('sq');if(i)i.value=sq;srch()">${c[0]} ${c[1]}</button>`).join('')}</div>`}
 function srchHTML(){const q=nz(sq);if(!q)return '';const vs=db.restaurants.filter(r=>r.verified);
  const hit=t=>nz(t).includes(q.replace(/^@/,''));
  const rs=sf=='all'||sf=='r'?vs.filter(r=>hit(r.name)||hit(r.username)||hit(r.bio)||r.menu.some(d=>hit(d.name)||nz(d.cat)===q)):[];
  const ds=sf=='all'||sf=='d'?vs.flatMap(r=>r.menu.filter(d=>hit(d.name)||hit(d.desc)||nz(d.cat)===q).map(d=>({d,r}))):[];
- const us=sf=='all'||sf=='u'?db.users.filter(x=>x.role!=='admin'&&(hit(x.name)||hit(x.username))):[];
+ const us=[];
  let h='';
  if(rs.length)h+=`<h4 style="margin:8px 0 0">🍴 مطاعم</h4>`+rs.map(r=>`<div class="sr" onclick="go('rest',{id:'${r.id}'})"><div class="av sm" ${bg(r.cover)} style="background-color:${r.color}">${r.cover?'':r.icon}</div><div class="sp"><b>${esc(r.name)}${bd(r)}</b><div class="un">${r.username?uname(r):''}</div></div></div>`).join('');
  if(ds.length)h+=`<h4 style="margin:8px 0 0">🍽️ أكل</h4>`+ds.map(({d,r})=>`<div class="sr" onclick="go('rest',{id:'${r.id}'})"><div class="av sm" ${bg(d.img)} style="background-color:#ffe0cc">${d.img?'':d.icon||'🍽️'}</div><div class="sp"><b>${esc(d.name)}</b> <span class="price">${d.price} ج</span><div class="muted">من ${esc(r.name)}</div></div></div>`).join('');
  if(us.length)h+=`<h4 style="margin:8px 0 0">👤 ناس</h4>`+us.map(x=>`<div class="sr" onclick="go('uprof',{id:'${x.id}'})">${avatar(x,'sm')}<div class="sp"><b>${esc(x.name)}</b><div class="un">${x.username?uname(x):''}</div></div></div>`).join('');
  return `<div class="card">${h||'<div class="muted" style="text-align:center">مفيش نتايج لـ "'+esc(sq)+'" 🤷</div>'}</div>`}
 function srch(){const a=document.getElementById('sres'),b=document.getElementById('hm'),c=document.getElementById('sch');if(!a)return;a.innerHTML=srchHTML();c.innerHTML=schHTML();b.style.display=nz(sq)?'none':''}
-function home(){return `<div class="card" style="padding:8px"><input id="sq" type="search" placeholder="🔍 دوّر على مطعم، أكلة، مستخدم أو @يوزر" value="${esc(sq)}" oninput="sq=this.value;srch()" style="margin:0"><div id="sch">${schHTML()}</div></div><div id="sres">${srchHTML()}</div><div id="hm" style="${nz(sq)?'display:none':''}">${home0()}</div>`}
+function home(){return `<div class="card" style="padding:8px"><input id="sq" type="search" placeholder="🔍 دوّر على مطعم أو أكلة" value="${esc(sq)}" oninput="sq=this.value;srch()" style="margin:0"><div id="sch">${schHTML()}</div></div><div id="sres">${srchHTML()}</div><div id="hm" style="${nz(sq)?'display:none':''}">${home0()}</div>`}
 function home0(){const u=U(),vs=db.restaurants.filter(r=>r.verified);
  const feedRs=u?vs.filter(r=>u.follows.includes(r.id)):[];
  const posts=vs.flatMap(r=>r.posts.map(p=>({...p,r}))).sort((a,b)=>b.ts-a.ts).filter(p=>!u||!feedRs.length||u.follows.includes(p.r.id));
