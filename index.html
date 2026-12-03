@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__dip=e});</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>زتونة | أكل لحد باب بيتك</title><meta name="application-name" content="زتونة"><meta name="apple-mobile-web-app-title" content="زتونة"><meta name="description" content="زتونة | أكل لحد باب بيتك">
 <meta name="theme-color" content="#0b0b0b"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="زتونة"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png"><link rel="apple-touch-icon" href="assets/apple-180.png">
@@ -428,16 +428,16 @@ function arList(){const u=U(),q=nz(arq),vs=db.restaurants.filter(r=>r.verified&&
 function arF(v){arq=v;const e=document.getElementById('arl');if(e)e.innerHTML=arList()}
 function arS(){arO=!arO;if(!arO)arq='';render();if(arO){const i=document.getElementById('arq');if(i)i.focus()}}
 function allrs(){return `<div class="arw"><div class="arh"><button class="btn s" onclick="arq='';arO=false;go('home')">رجوع</button><h3 style="margin:0;flex:1">كل المتاجر</h3><button class="arb" aria-label="بحث" onclick="arS()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button></div>${arO?`<input id="arq" type="search" placeholder="دوّر باسم المتجر" value="${esc(arq)}" oninput="arF(this.value)" style="margin:0 0 6px;padding:8px 12px;font-size:14px">`:''}<div class="card arl" id="arl">${arList()}</div></div>`}
-let _dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dip=e;try{render()}catch(x){}});window.addEventListener('appinstalled',()=>{_dip=null;try{localStorage.setItem('inst_done','1')}catch(x){}try{render()}catch(x){}});
+let _dip=window.__dip||null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dip=e;try{render()}catch(x){}});window.addEventListener('appinstalled',()=>{_dip=null;try{localStorage.setItem('inst_done','1')}catch(x){}try{render()}catch(x){}});
 const isStd=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function instOff(){try{localStorage.setItem('inst_x','1')}catch(e){}render()}
-function instGo(){if(_dip){_dip.prompt();_dip.userChoice.finally(()=>{_dip=null;render()})}}
+function instGo(){if(_dip){const p=_dip;_dip=null;window.__dip=null;try{p.prompt();p.userChoice.finally(()=>render())}catch(e){toast('مقدرناش نفتح التثبيت، جرّب من قائمة المتصفح')}return}if(isIOS()){iosO=!iosO;render();return}toast('من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')}
 let iosO=false;
-function installAd(){let off=0;try{off=localStorage.getItem('inst_x')||localStorage.getItem('inst_done')}catch(e){}if(off||isStd())return '';const ios=isIOS();if(!ios&&!_dip)return '';
+function installAd(){let off=0;try{off=localStorage.getItem('inst_x')||localStorage.getItem('inst_done')}catch(e){}if(off||isStd())return '';const ios=isIOS();
  const ic='<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#b6e23a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7"/><path d="M9 11.5l3 3 3-3"/></svg>';
  const body=ios&&iosO?`<div class="whs" style="margin:6px 0 0;line-height:1.7">1. اضغط زرار المشاركة في Safari<br>2. اختار "إضافة إلى الشاشة الرئيسية"<br>3. اضغط "إضافة"</div>`:`<div class="whs">بضغطة واحدة لخدمة أفضل</div><span class="whbn">${ios?'إزاي أثبّته؟':'ثبّت الآن'}</span>`;
- return `<div class="whh" onclick="${ios?'iosO=!iosO;render()':'instGo()'}"><div class="sp"><div class="whk">ثبّت أيقونة التطبيق</div>${body}</div>${ic}<button class="icx" style="position:absolute;top:6px;left:8px;color:#9bb27a" aria-label="إغلاق" onclick="event.stopPropagation();instOff()">×</button></div>`}
+ return `<div class="whh" onclick="instGo()"><div class="sp"><div class="whk">ثبّت أيقونة التطبيق</div>${body}</div>${ic}<button class="icx" style="position:absolute;top:6px;left:8px;color:#9bb27a" aria-label="إغلاق" onclick="event.stopPropagation();instOff()">×</button></div>`}
 function home0(){const u=U(),vs=db.restaurants.filter(r=>r.verified);const _fv=u&&u.follows&&vs.some(r=>u.follows.includes(r.id));
  const feedRs=u?vs.filter(r=>u.follows.includes(r.id)):[];
  const posts=vs.flatMap(r=>r.posts.map(p=>({...p,r}))).sort((a,b)=>b.ts-a.ts).filter(p=>!u||!feedRs.length||u.follows.includes(p.r.id));
