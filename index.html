@@ -586,7 +586,7 @@ function svList(sid){clearTimeout(svT);const l=Object.values(C.sviews).filter(v=
 /* ---------- الإعدادات ---------- */
 const lrw=(i,t,f,x)=>`<div class="lr" onclick="${f}"><span>${i} ${t}</span>${x||'<i>‹</i>'}</div>`;
 function settings(){return account()}
-function acMore(u){const np=('Notification' in window)?Notification.permission:'na';
+function acMore(u){const rr=db.restaurants.find(r=>r.ownerId===u.id);const np=('Notification' in window)?Notification.permission:'na';
  const ic=x=>`<span style="color:#5f9f00;display:inline-flex;vertical-align:middle;margin-left:8px">${x}</span>`;
  return `<div class="card" style="padding:4px 14px"><div class="muted" style="padding:8px 0 0">حسابي</div>${lrw(ic(IC.bx),'طلباتي',"go('orders')")}${lrw(ic(HRT(0,22)),'المفضلة',"go('favs')")}${(!rr&&!isSt(u)&&!u.courier)?lrw(ic(NI.store),'التقديم لحساب تجاري',"go('regstore')"):''}${u.courier&&navRole()!=='courier'?'':''}${FB_ON?lrw(ic(IC.sh),'تغيير كلمة المرور','chPw()'):''}${lrw(ic(IC.bn),'تنبيهات الطلبات والرسائل',np==='granted'?'':'ask()',`<span class="muted">${np==='granted'?'مفعّلة':np==='denied'?'محظورة من المتصفح':np==='na'?'غير مدعومة':'تفعيل'}</span>`)}</div>
  <div class="card"><label>عنوان التوصيل الافتراضي</label><div class="row"><input id="sad" value="${esc(u.address||'')}" placeholder="اكتب عنوانك" style="margin:0"><button class="btn s" onclick="saveAddr()" style="white-space:nowrap;flex:none">حفظ</button></div><button id="gaBtn" onclick="geoAddr()" style="background:none;border:0;color:#5f9f00;font:inherit;font-size:13px;font-weight:700;padding:8px 0 0;cursor:pointer">استخدم موقعي الحالي</button></div>
