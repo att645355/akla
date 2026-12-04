@@ -15,6 +15,17 @@ header .hbp .hba{width:28px;height:28px;border-radius:50%;background:#fff;backgr
 header .hbp .hbn{max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{max-width:900px;margin:0 auto;padding:14px 14px 90px}
 .card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+.chats{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 4px #0001}
+.chrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #eef0ea;cursor:pointer}
+.chrow:last-child{border-bottom:0}
+.chrow:active{background:#f6f8f1}
+.chav{width:48px;height:48px;border-radius:50%;background:#eaf3dc center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#4a6b16;font-weight:700;font-size:19px;flex:none}
+.chn{display:flex;align-items:center;gap:5px;font-size:15px}
+.chn b{font-weight:700;color:var(--d)}
+.chm{font-size:13px;color:#7b8172;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.cht{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:11.5px;color:#9aa08f}
+.chd{width:9px;height:9px;border-radius:50%;background:var(--m);display:block}
+
 .row{display:flex;gap:10px;align-items:center}.sp{flex:1}
 .cover{height:90px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:8px;background-size:cover;background-position:center}
 .btn{background:var(--m);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:16px}
@@ -407,7 +418,7 @@ const bg=i=>i?`style="background-image:url(${i})"`:'';
 function render(){try{ctChk()}catch(e){}if(typeof wBusy!=='undefined'&&wBusy&&view.n==='wheel')return;const _ae=document.activeElement,_fk=_ae&&_ae.id&&/^(INPUT|TEXTAREA)$/.test(_ae.tagName)&&_ae.type!=='file'&&_ae.type!=='checkbox'&&_ae.type!=='radio'?{id:_ae.id,v:_ae.value,s:_ae.selectionStart,e:_ae.selectionEnd}:null;db.users.forEach(x=>{if(x.follows)x.follows=x.follows.filter(i=>{const q=R(i);return !(q&&q.ownerId===x.id)})});
  db=load();migrate();if(!db.banned)db.banned={emails:[],phones:[]};{const bu=U();if(bu&&bu.role!=='admin'&&isBanned(bu)){if(FB_ON)fbAuth.signOut();else{me=null;localStorage.removeItem('ekla_me')}me=null;view={n:'login'};setTimeout(()=>toast('⛔ الحساب ده محظور'),100)}}const u=U();
  $('#hb').innerHTML=u?``:`<button onclick="go('login')">تسجيل دخول</button>`;document.body.classList.toggle('authv',['login','signup','gsetup','vfy'].includes(view.n));document.body.classList.toggle('aqv',['askf','askr'].includes(view.n));
- const f={askf,askr,gsetup,vfy,sedit,jreq,settings,schat,chat,courier,cdet,uprof,allrs,rdet,regstore,home,login,signup,rest,pdet,cartv,account,track,orders,favs,dash,admin,vch,wheel}[view.n]||home;
+ const f={askf,askr,gsetup,vfy,sedit,jreq,settings,schat,chat,courier,cdet,uprof,allrs,rdet,regstore,home,login,signup,rest,pdet,cartv,account,track,orders,favs,dash,admin,vch,wheel,chats}[view.n]||home;
  ordWatch();try{askSync()}catch(e){}abar();$('#app').innerHTML=f()+supBox();obar();try{if(view.n==='askr'){const _a=ASK.mine[view.id];aqFx(!!(_a&&_a.st==='open'))}else aqFx(false)}catch(e){}if(view.n==='askr')updAskM();if(view.n==='allrs'){document.body.style.overflow='hidden';window._arH=1}else if(window._arH){document.body.style.overflow='';window._arH=0}if(_fk){const n=document.getElementById(_fk.id);if(n&&n!==document.activeElement){if(n.value===''||n.value===_fk.v){n.value=_fk.v;try{n.focus({preventScroll:true});n.setSelectionRange(_fk.s,_fk.e)}catch(e){}}}}$('#sf').innerHTML=sfHTML();scSync();if(view.n==='schat')updSc();gpsSync();if(view.n==='track')mountMap();else{const _fs=document.getElementById('mapfs');if(_fs){_fs.remove();document.body.style.overflow=''}}chatSync();if(view.n==='chat')updMsgs();if(view.n==='schat')updSc();
  const n=Object.values(cart.items).reduce((a,b)=>a+b.q,0);
  $('#bar').innerHTML=(n&&view.n!=='cartv')?`<div class="bar"><div class="sp">🛒 ${n} صنف · ${sub().toFixed(0)} ج</div><button class="btn" onclick="go('cartv')">عرض السلة</button></div>`:navHTML();
@@ -420,13 +431,15 @@ const NI={home:SVGI('<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>
  admin:SVGI('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
  scoot:SVGI('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6"/><path d="M6 14l2-6h3"/><path d="M15 17l-2-9"/><path d="M17 7h3"/>'),
  user:SVGI('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'),
- store:SVGI('<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/>')};
+ store:SVGI('<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/>'),
+ chats:SVGI('<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4.5 19.5l1.3-4.3A7.5 7.5 0 1 1 20 11.5z"/>')};
 function navHTML(){const u=U(),k=navRole(),r=myRest();
  const nb={admin:db.restaurants.filter(x=>!stLive(x)&&!x.redOff&&!x.rejected).length,courier:db.orders.filter(o=>o.cid===me&&o.creq==='pending'&&o.status!=='done').length,
   dash:(r?db.orders.filter(o=>o.rid===r.id&&o.status==='placed'&&(+o.ts||0)>(+localStorage.getItem('ordSeen_'+me)||0)).length:0)+(typeof inboxUn==='function'?inboxUn():0),
   orders:me?db.orders.filter(o=>o.uid===me&&o.status!=='done').length:0};const unD=me&&unrGet().length>0;
  const it=[['home',NI.home,'الرئيسية',0,['home','rest']]];
  it.push(k==='admin'?['admin',NI.admin,'الإدارة',nb.admin,['admin','cdet']]:k==='courier'?['courier',NI.scoot,'مهامي',nb.courier,['courier']]:k==='dash'?['dash',NI.chart,'لوحة التحكم',nb.dash,['dash','chat']]:['orders',NI.orders,'طلباتي',nb.orders,['orders','track']]);
+ it.push(['chats',NI.chats,'الدردشات',me?chatUn():0,['chats']]);
  it.push(['account',NI.user,'حسابي',0,['account','uprof','login','signup']]);
  return `<nav class="nav">${it.map(x=>`<a class="${x[4].includes(view.n)?'on':''}" onclick="go('${x[0]}')">${x[3]?`<i class="nbd">${x[3]>9?'9+':x[3]}</i>`:''}${x[0]==='orders'&&unD&&!x[3]?'<i class="nbd dot"></i>':''}${x[1]}<span>${x[2]}</span></a>`).join('')}</nav>`}
 function navRole(){const u=U();if(!u)return 'c';if(isSt(u))return 'admin';if(u.courier)return 'courier';const r=myRest();if(r&&stLive(r))return 'dash';return 'c'}
@@ -1044,6 +1057,23 @@ function track(){const o=db.orders.find(x=>x.id===view.id);if(!o)return orders()
 function motor(p){const t=p,pts=[[50,140],[200,90],[280,50]];const a=t<.5?pts[0]:pts[1],b=t<.5?pts[1]:pts[2],k=t<.5?t*2:(t-.5)*2;return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k].join(',')}
 setInterval(()=>{if(view.n==='track')render()},3000);window.addEventListener('storage',()=>{db=load();checkNewOrders();render()});
 function reorder(oid){const o=db.orders.find(x=>x.id===oid),r=o&&R(o.rid);if(!r)return toast('المتجر ده مش موجود دلوقتي');if(!isOpen(r))return toast(closedMsg(r));const its=[],miss=[];(o.items||[]).forEach(i=>{const d=(r.menu||[]).find(m=>m.name===i.n);d?its.push([d,i.q]):miss.push(i.n)});if(!its.length)return toast('الأصناف دي مبقتش متاحة');if(cart.rid&&cart.rid!==o.rid&&Object.keys(cart.items).length&&!confirm('سلتك فيها أصناف من '+R(cart.rid).name+'. تبدأ سلة جديدة من '+r.name+' وتمسح القديمة؟'))return;cart={rid:o.rid,items:{}};coupon=null;couponD=null;selV=null;its.forEach(([d,q])=>cart.items[d.id]={n:d.name,p:d.price,q});go('cartv');if(miss.length)setTimeout(()=>toast('مش متاح دلوقتي: '+miss.slice(0,3).join('، ')),400)}
+const chatSeenK=()=>'akla_cs_'+(me||'');
+function chatSeen(){try{return JSON.parse(localStorage.getItem(chatSeenK())||'{}')}catch(e){return{}}}
+function chatSeenSet(id,ts){const m=chatSeen();if(!m[id]||m[id]<ts){m[id]=ts;try{localStorage.setItem(chatSeenK(),JSON.stringify(m))}catch(e){}}}
+let CHATQ={};
+const chatPartner=a=>{const meC=a.uid===me,oid=meC?a.cid:a.uid,p=(oid&&C.profiles[oid])||{};return{id:oid||'',name:(meC?(a.cname||p.name):(a.name||p.name))||'مستخدم',img:p.img||'',blue:!!p.blue}};
+function chatUn(){const s=chatSeen();return Object.values(ASK.mine).filter(a=>a&&(a.uid===me||a.cid===me)).filter(a=>{const m=ASK.msgs[a.id];const l=m&&m.length?m[m.length-1]:null;return !!(l&&l.uid!==me&&l.ts>(s[a.id]||0))}).length}
+function chatOpen(id){const m=ASK.msgs[id];const l=m&&m.length?m[m.length-1]:null;chatSeenSet(id,l?l.ts:Date.now());go('askr',{id})}
+function chatFetch(id){if(CHATQ[id]||!FB_ON)return;CHATQ[id]=1;firebase.firestore().collection('asks').doc(id).collection('msgs').orderBy('ts','desc').limit(1).get().then(s=>{const d=s.docs[0]&&s.docs[0].data();if(d&&(!ASK.msgs[id]||!ASK.msgs[id].length)){ASK.msgs[id]=[d];render()}}).catch(()=>{})}
+function chats(){const u=U();if(!u)return login();
+ const rows=Object.values(ASK.mine).filter(a=>a&&(a.uid===me||a.cid===me)).map(a=>({a,p:chatPartner(a)})).filter(r=>r.p.id);
+ rows.forEach(r=>{const m=ASK.msgs[r.a.id];if(!m||!m.length)chatFetch(r.a.id)});
+ const seen=chatSeen(),lastOf=id=>(ASK.msgs[id]||[]).slice(-1)[0];
+ rows.sort((x,y)=>((lastOf(y.a.id)||{}).ts||y.a.ts)-((lastOf(x.a.id)||{}).ts||x.a.ts));
+ if(!rows.length)return `<h3>الدردشات</h3><div class="card muted" style="text-align:center">لسه مفيش دردشات<br><small>أول ما مندوب يقبل طلبك، المحادثة هتظهر هنا</small></div>`;
+ return `<h3>الدردشات</h3><div class="chats">${rows.map(({a,p})=>{const l=lastOf(a.id);const un=l&&l.uid!==me&&l.ts>(seen[a.id]||0);const st=a.st==='picked'?'في الطريق':a.st==='taken'?'قبل الطلب':a.st==='done'?'اتسلّم':a.st==='cancel'?'اتلغى':'بندوّر على مندوب';
+  return `<div class="chrow" onclick="chatOpen('${a.id}')"><div class="chav" ${p.img?bg(p.img):''}>${p.img?'':esc((p.name||'؟').trim().charAt(0))}</div><div class="sp"><div class="chn"><b>${esc(p.name)}</b>${p.blue?vsvg(['#4cb8ff','#0a66c2'],'حساب موثّق','chb'+String(p.id).replace(/\W/g,'').slice(0,8)):''}</div><div class="chm">${esc(l?(l.t||''):st)}</div></div><div class="cht"><span>${l?ago(l.ts):''}</span>${un?'<i class="chd"></i>':''}</div></div>`}).join('')}</div>`;
+}
 function orders(){const u=U();if(!u)return login();const os=db.orders.filter(o=>o.uid===u.id).reverse();const aq=Object.values(ASK.mine).filter(x=>x.uid===u.id&&askAct(x)).sort((x,y)=>y.ts-x.ts)[0];return `<h3>طلباتي</h3>`+(aq?`<div class="card" onclick="go('askr',{id:'${aq.id}'})"><div class="row"><b class="sp">اطلب أي حاجة</b><span class="tag">${aq.st==='open'?'بندوّر على مندوب':aq.st==='taken'?'مندوب قبل':'في الطريق'}</span></div><div class="muted" style="margin-top:4px">${esc((aq.what||'').slice(0,50))}</div><button class="btn s o" style="margin-top:8px" onclick="event.stopPropagation();go('askr',{id:'${aq.id}'})">افتح المحادثة</button></div>`:'')+(os.map(o=>`<div class="card" onclick="go('track',{id:'${o.id}'})"><b>${rl(R(o.rid),esc(R(o.rid).name))}</b> <span class="tag">${STEPS.find(s=>s[0]===o.status)[1]}</span>${schTag(o)}<div class="row" style="margin-top:4px"><div class="muted sp">${o.total.toFixed(2)} ج · ${esc((o.items||[]).map(i=>i.n+' ×'+i.q).join('، ')).slice(0,60)}</div><button class="btn s o" onclick="event.stopPropagation();reorder('${o.id}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-left:4px"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>اطلب تاني</button></div></div>`).join('')||'<div class="card muted">لا يوجد طلبات</div>')}
 
 /* ---------- المحادثات (مستند فايرستور صغير لكل محادثة) ---------- */
