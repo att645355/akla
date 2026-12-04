@@ -79,7 +79,8 @@ body.dmv main{padding:0!important;max-width:none}
 .chatf .btn.x{background:transparent;border-color:rgba(255,150,150,.45);color:#ffd9d9}
 .aord{padding:0 0 6px}
 .mhHead{background:#fff;border:1px solid #e4e8dc;border-radius:22px;padding:14px;color:#22261c;margin-bottom:12px;box-shadow:0 1px 4px #0000000f}
-.mhHi{display:flex;align-items:baseline;gap:6px;font-size:13px;color:#6b7f4e;margin-bottom:10px}
+.mhHi{display:flex;align-items:center;gap:6px;font-size:13px;color:#6b7f4e;margin-bottom:10px}
+.mhDots{margin-inline-start:auto;width:32px;height:32px;border-radius:10px;border:1px solid #e4e8dc;background:#f7f9f2;color:#5b6b45;font-size:17px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 5px;flex:none}
 .mhAv{display:flex;align-items:center;gap:11px;border-radius:16px;padding:12px;margin:0 0 12px;cursor:pointer;user-select:none;border:1px solid #e4e8dc;background:#f6f8f1;transition:background .18s,border-color .18s}
 .mhAv.on{background:#f2f9e4;border-color:#cbe39a}
 .mhSw{width:46px;height:27px;border-radius:99px;background:#d6dccb;position:relative;flex:none;transition:background .18s}
@@ -395,7 +396,7 @@ let loaded=false;
 let FS=null,SUBS=[],CORE={},ordN=0,rbT=0,warnT=0;
 const C={profiles:{},users:{},stores:{},orders:{},stats:{},meta:{},reviews:{},crev:{},coupons:{},sviews:{},vouchers:{},spins:{}};
 const PUBF=['name','username','img','role','courier','follows','stories','banned','banUntil','avail','blue','sv'];
-const PRIVF=['email','phone','address','lat','lng','city','_ad','orders','mgrPh','favs','cterms','avail'];
+const PRIVF=['email','phone','address','lat','lng','city','_ad','orders','mgrPh','favs','cterms','avail','chid'];
 const clean=o=>JSON.parse(JSON.stringify(o));
 const stab=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,c)=>(a[c]=x[c],a),{}):x);
 const pickF=(o,fs)=>{const r={};fs.forEach(k=>{if(o[k]!==undefined&&o[k]!==null)r[k]=o[k]});return r};
@@ -1527,6 +1528,16 @@ setInterval(()=>{const u=U();if(u&&u.courier&&u.avail)cwSync()},120000);setTimeo
 document.addEventListener('visibilitychange',()=>{const u=U();if(document.hidden&&u&&u.courier&&u.avail)cwSync()});
 async function cwLoad(id){const el=document.getElementById('cwbox');if(!el)return;try{const sn=await firebase.firestore().collection('cwork').doc(id).get();if(!sn.exists){el.innerHTML='<div class="muted">مفيش ساعات مسجّلة لسه</div>';return}const d=sn.data(),now=Date.now();let tot=d.total||0,days={...(d.days||{})},live='';if(d.on&&now-(d.hb||d.on)<=6*60000){const b={...days};cwAdd(b,d.on,now);days=b;tot+=(now-d.on)/60000;live=' · شغال دلوقتي'}const hh=m=>Math.floor(m/60)+' ساعة و '+Math.round(m%60)+' دقيقة',ks=Object.keys(days).sort().reverse().slice(0,7);el.innerHTML=`<div>إجمالي ساعات الشغل: <b>${hh(tot)}</b>${live}</div><div class="muted" style="margin:6px 0 2px">آخر 7 أيام</div>`+(ks.map(k=>`<div class="row" style="padding:4px 0;border-top:1px solid #eee"><span class="sp">${k}${k===CWD()?' (النهاردة)':''}</span><b>${hh(days[k])}</b></div>`).join('')||'<div class="muted">-</div>')}catch(e){el.innerHTML='<div class="muted">مقدرناش نجيب الساعات</div>'}}
 function setAvail(){const u=U();if(!u||!u.courier)return;if(ctLock())return;if(!u.avail&&!cpOk(u))return toast('ضيف صورتك واسمك الثنائي الأول');u.avail=!u.avail;save();toast(u.avail?'بقيت متاح للتوصيل':'وقفت استقبال الطلبات');cwSync(!u.avail);render()}
+function mhMenu(ev){ev.stopPropagation();const o0=document.getElementById('cmenu');if(o0)o0.remove();const b=ev.currentTarget.getBoundingClientRect();
+ const ic='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l1 12a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-12"/></svg>';
+ const e=document.createElement('div');e.id='cmenu';e.className='cmenu';
+ e.innerHTML='<button class="cmi" onclick="document.getElementById(\'cmenu\').remove();mhClear()">'+ic+'حذف كل الطلبات</button>';
+ document.body.appendChild(e);
+ e.style.left=Math.max(8,Math.min(b.left,innerWidth-190))+'px';e.style.top=Math.min(b.bottom+4,innerHeight-120)+'px';
+ setTimeout(()=>{const c=v=>{if(!e.contains(v.target)){e.remove();document.removeEventListener('click',c)}};document.addEventListener('click',c)},20)}
+function mhClear(){const u=U();if(!u||!u.courier)return;const done=db.orders.filter(o=>o.cid===u.id&&o.status==='done').map(o=>o.id);
+ if(!done.length)return toast('مفيش طلبات قديمة');
+ askDel('تشيل الطلبات القديمة من عندك بس؟ مش هتتمسح من عند العميل ولا المطعم، وأرباحك المسجلة بتفضل زي ما هي.',()=>{u.chid=[...new Set([...(u.chid||[]),...done])];save();toast('اتشالت من عندك ✓');render()})}
 function cacc(id){const o=db.orders.find(x=>x.id===id);if(!o||o.cid!==me)return;if(ctLock())return;if(!cpOk(U()))return toast('ضيف صورتك واسمك الثنائي الأول');o.creq='ok';o.cacc=Date.now();o.cph=(U()||{}).phone||'';save();
  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>pushLoc(p.coords.latitude,p.coords.longitude,true),()=>toast('⚠️ فعّل إذن الموقع (GPS) عشان العميل يشوفك'),{enableHighAccuracy:true,timeout:15000});
  toast('✅ قبلت الطلب. الموقع بيتشارك مع العميل (سيب الصفحة مفتوحة)');render()}
@@ -1565,7 +1576,8 @@ function mhCard(o,kind){const r=R(o.rid)||{name:'؟'};const fee=(o.dfee??DELIVER
   +(acts?'<div class="tskActs">'+acts+'</div>':'')+'</div>'}
 function courier(){const u=U();if(!u)return login();if(!u.courier)return home();
  if(!cOk(u)){ctSkip=false;ctChk();return '<div class="card"><div class="muted">وافق على شروط المندوب الأول عشان تفتح اللوحة</div><button class="btn g" onclick="ctSkip=false;ctChk()">عرض الشروط</button></div>'}
- const mine=db.orders.filter(o=>o.cid===u.id&&o.creq!=='no').reverse();
+ const chid=u.chid||[];
+ const mine=db.orders.filter(o=>o.cid===u.id&&o.creq!=='no'&&!chid.includes(o.id)).reverse();
  const req=mine.filter(o=>o.creq==='pending'&&o.status!=='done');
  const act=mine.filter(o=>o.creq==='ok'&&o.status!=='done');
  const picked=act.filter(o=>o.status!=='out'),out=act.filter(o=>o.status==='out');
@@ -1574,7 +1586,7 @@ function courier(){const u=U();if(!u)return login();if(!u.courier)return home();
  const askOpen=Object.keys(ASK.open||{}).length;
  const sec=(t,n,cls)=>'<div class="mhSec"><i></i>'+t+(n?'<em>'+n+'</em>':'')+'</div>';
  const av=u.avail===true,canAv=cpOk(u);
- return '<div class="mhHead"><div class="mhHi">أهلاً <b>'+esc((u.name||'كابتن').split(' ')[0])+'</b></div>'
+ return '<div class="mhHead"><div class="mhHi"><span>أهلاً <b>'+esc((u.name||'كابتن').split(' ')[0])+'</b></span><button class="mhDots" aria-label="خيارات" onclick="mhMenu(event)">⋯</button></div>'
   +'<div class="mhAv'+(av?' on':'')+'" role="switch" aria-checked="'+(av?'true':'false')+'" onclick="setAvail()">'
   +'<span class="mhSw"><i></i></span><span class="mhAvT"><b>'+(av?'متاح للتوصيل':'مش متاح')+'</b><em>'+(av?'الطلبات الجديدة بتوصلك':(canAv?'شغّل الزرار عشان يوصلك طلبات جديدة':'ضيف صورتك واسمك الثنائي الأول عشان تقدر تبقى متاح'))+'</em></span>'
   +(canAv?'':'<span class="mhAvc" onclick="event.stopPropagation();go(\'sedit\')" aria-label="استكمل بياناتك">'+mhi('user',15)+'</span>')
@@ -1586,7 +1598,7 @@ function courier(){const u=U();if(!u)return login();if(!u.courier)return home();
   +(req.length?sec('طلبات جديدة',req.length)+req.map(o=>mhCard(o,'new')).join(''):'')
   +(out.length?sec('في الطريق',out.length)+out.map(o=>mhCard(o,'out')).join(''):'')
   +(picked.length?sec('مستلمة من المحل',picked.length)+picked.map(o=>mhCard(o,'picked')).join(''):'')
-  +(k.n?sec('تم التسليم',k.n)+k.ds.slice().reverse().slice(0,10).map(o=>'<div class="mhDone">'+mhi('check',16)+'<b>'+esc((R(o.rid)||{}).name||'')+'</b><span>'+esc(o.uname||'')+'</span><span style="margin-inline-start:auto">'+((o.dfee??DELIVERY)).toFixed(0)+' ج</span></div>').join(''):'')
+  +((()=>{const dl=k.ds.slice().reverse().filter(o=>!chid.includes(o.id)).slice(0,10);return dl.length?sec('تم التسليم',dl.length)+dl.map(o=>mhCard(o,'done')).join(''):''})())
   +((!req.length&&!act.length&&!askOpen&&!Object.values(ASK.mine).some(a=>a.cid===u.id&&askAct(a)))?'<div class="card muted" style="text-align:center;padding:26px 16px">'+(av?'مفيش مهام دلوقتي.<br>هيجيلك تنبيه أول ما مطعم يبعتلك طلب.':'إنت مش متاح للتوصيل دلوقتي.<br>شغّل «متاح للتوصيل» فوق عشان يوصلك طلبات جديدة.')+'</div>':'')}
 
 function cdet(){const a=U();if(!a||!isSt(a))return home();const u=db.users.find(x=>x.id===view.id);if(!u)return admin();const k=cst(u),rr=myRestBy(u);
