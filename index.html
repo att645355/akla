@@ -60,17 +60,17 @@ body.dmv main{padding:0!important;max-width:none}
 .dmm .tk.sn{color:#4cb8ff!important}.dmm .tk.sd{color:#cfd9bb!important}
 .dmc{display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(24,32,12,.95);flex:none}
 .dmc input{flex:1}
-.chd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 10px 10px;background:rgba(24,32,12,.92);border-bottom:1px solid rgba(182,226,58,.18);flex:none;color:#f1f6e4;box-sizing:border-box}
-.chd .icb{background:none;border:0;color:#cfe39a;font-size:26px;line-height:1;padding:0 2px;cursor:pointer;flex:none;width:28px;height:34px}
-.chd .av{width:40px;height:40px;border-radius:50%;background:#ffffff1a center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#d7f59a;font-weight:800;flex:none;cursor:pointer}
-.chd .sp{min-width:0;flex:1}
-.chd .nm{font-size:16px;font-weight:800;color:#f1f6e4;line-height:1.3;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chd .sub{font-size:12.5px;color:#b9c6a0;margin-top:2px;display:flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:215px}
-.chd .rt{margin-inline-start:auto;display:flex;gap:6px;align-items:center;flex:none}
-.chd .rt .icb{width:34px;height:34px;border-radius:11px;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-size:17px;color:#eaffc4}
-.chd .cqc{background:transparent!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important;flex:1;min-width:0}
-.chd .cqc b{color:#f1f6e4!important}
-.chd .cqc .un{color:#b9c6a0!important;font-size:12.5px;text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:205px}
+.cth{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 10px 10px;background:rgba(24,32,12,.92);border-bottom:1px solid rgba(182,226,58,.18);flex:none;color:#f1f6e4;box-sizing:border-box}
+.cth .icb{background:none;border:0;color:#cfe39a;font-size:26px;line-height:1;padding:0 2px;cursor:pointer;flex:none;width:28px;height:34px}
+.cth .av{width:40px;height:40px;border-radius:50%;background:#ffffff1a center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#d7f59a;font-weight:800;flex:none;cursor:pointer}
+.cth .sp{min-width:0;flex:1}
+.cth .nm{font-size:16px;font-weight:800;color:#f1f6e4;line-height:1.3;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cth .sub{font-size:12.5px;color:#b9c6a0;margin-top:2px;display:flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:215px}
+.cth .rt{margin-inline-start:auto;display:flex;gap:6px;align-items:center;flex:none}
+.cth .rt .icb{width:34px;height:34px;border-radius:11px;background:#ffffff1f;display:flex;align-items:center;justify-content:center;font-size:17px;color:#eaffc4}
+.cth .cqc{background:transparent!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important;flex:1;min-width:0}
+.cth .cqc b{color:#f1f6e4!important}
+.cth .cqc .un{color:#b9c6a0!important;font-size:12.5px;text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:205px}
 .chempty{margin:auto;text-align:center;color:#9fb184;font-size:13.5px;line-height:1.9;padding:20px 12px;border:1px dashed rgba(182,226,58,.22);border-radius:16px;background:rgba(255,255,255,.03);max-width:280px}
 .chatf{display:flex;gap:8px;padding:8px 10px;background:rgba(18,24,10,.95);border-top:1px solid rgba(182,226,58,.14);flex:none}
 .chatf .btn{flex:1;margin:0;padding:12px 10px;border-radius:14px;font-size:15px;font-weight:800;border:1px solid transparent;box-shadow:none}
@@ -1229,7 +1229,7 @@ function bub(m,mine,seen){const tk=mine?'<svg class="tk '+(seen?'sn':'sd')+'" vi
 function chatInput(o){o=o||{};const fn=o.send||'dmSend()';return '<div class="dmc"><input id="'+(o.id||'dmi')+'" class="sp" maxlength="'+(o.max||500)+'" placeholder="'+(o.ph||'اكتب رسالتك...')+'" onkeydown="if(event.key===\'Enter\')'+fn+'"><button class="snd" aria-label="إرسال" onclick="'+fn+'">'+CHSEND+'</button></div>'}
 function chatNote(t){return '<div class="dmn">'+t+'</div>'}
 function chatThread(cfg){cfg=cfg||{};const bid=cfg.bid||'dmbx';setTimeout(()=>{const e=document.getElementById(bid);if(e)e.scrollTop=e.scrollHeight},0);
- return '<div class="dmw '+(cfg.cls||'')+'"><div class="chd">'+cfg.head+'</div>'+(cfg.top||'')+'<div class="dmb" id="'+bid+'">'+cfg.body+'</div>'+(cfg.foot||'')+(cfg.input||'')+'</div>'}
+ return '<div class="dmw '+(cfg.cls||'')+'"><div class="cth">'+cfg.head+'</div>'+(cfg.top||'')+'<div class="dmb" id="'+bid+'">'+cfg.body+'</div>'+(cfg.foot||'')+(cfg.input||'')+'</div>'}
 function dmChat(uid){uid=uid||view.id;const u=U();if(!u)return login();const p=C.profiles[uid]||{},id=dmId(me,uid),d=DM.list[id]||null,blk=((d&&d.blk)||[]);
  if(!dmVer(uid)&&!d)return '<div class="card muted" style="text-align:center;margin-top:20px">المحادثة دي للحسابات الموثّقة بس</div>';
  if(!C.profiles[uid]&&FB_ON&&!dmChat.f[uid]){dmChat.f[uid]=1;firebase.firestore().collection('profiles').doc(uid).get().then(x=>{if(x.exists){C.profiles[uid]=x.data();rebuild();render()}}).catch(()=>{})}
