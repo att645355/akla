@@ -581,7 +581,7 @@ function navHTML(){const u=U(),k=navRole(),r=myRest();
  it.push(['account',NI.user,'حسابي',0,['account','uprof','login','signup']]);
  return `<nav class="nav">${it.map(x=>`<a class="${x[4].includes(view.n)?'on':''}" onclick="go('${x[0]}')">${x[3]?`<i class="nbd">${x[3]>9?'9+':x[3]}</i>`:''}${x[0]==='orders'&&unD&&!x[3]?'<i class="nbd dot"></i>':''}${x[1]}<span>${x[2]}</span></a>`).join('')}</nav>`}
 function navRole(){const u=U();if(!u)return 'c';if(isSt(u))return 'admin';if(u.courier)return 'courier';const r=myRest();if(r&&stLive(r))return 'dash';return 'c'}
-function navTab(){const k=navRole();return k==='admin'?`<a onclick="go('admin')">👑 لوحة الإدارة</a>`:k==='courier'?`<a onclick="go('courier')">${mhi('bike',17)} مهامي</a>`:k==='dash'?`<a onclick="go('dash')">📊 لوحة التحكم</a>`:`<a onclick="go('orders')">📦 طلباتي</a>`}
+function navTab(){const k=navRole();return k==='admin'?`<a onclick="go('admin')">${mhi('user',17)} لوحة الإدارة</a>`:k==='courier'?`<a onclick="go('courier')">${mhi('bike',17)} مهامي</a>`:k==='dash'?`<a onclick="go('dash')">${mhi('store',17)} لوحة التحكم</a>`:`<a onclick="go('orders')">${mhi('cash',17)} طلباتي</a>`}
 /* ---------- الرئيسية ---------- */
 const nz=t=>String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
 let sq='',sf='all';
@@ -1319,7 +1319,6 @@ function orders(){const u=U();if(!u)return login();const os=db.orders.filter(o=>
 
 /* ---------- المحادثات (مستند فايرستور صغير لكل محادثة) ---------- */
 let CH={mine:{},inbox:{},seen:{},key:'',un:[]},cdraft='';
-const chatId=(uid,rid)=>'chat_'+uid+'_'+rid;
 const inboxUn=()=>Object.values(CH.inbox).reduce((a,d)=>a+(visC(d).length?(d.unS||0):0),0);
 function chatSync(){if(!FB_ON||!loaded)return;const u=U(),r=u&&myRest(),k=(u?u.id:'')+'|'+(r&&stLive(r)?r.id:'');if(k===CH.key)return;CH.un.forEach(f=>f());CH.un=[];CH.mine={};CH.inbox={};CH.seen={};CH.key=k;if(!u)return;
  const col=firebase.firestore().collection('chats');
@@ -1328,15 +1327,7 @@ function chatSync(){if(!FB_ON||!loaded)return;const u=U(),r=u&&myRest(),k=(u?u.i
   if(view.n==='dash'&&dtab==='inbox')render()},()=>{}));
  on(col.where('uid','==',u.id),CH.mine,'c');if(r&&stLive(r))on(col.where('oid','==',u.id),CH.inbox,'s')}
 function openChat(rid){if(!U()){toast('سجّل دخول الأول عشان تراسل المطعم');return go('login')}if(isBanned(U()))return;if(!FB_ON)return toast('المحادثة محتاجة اتصال بالإنترنت');go('dm',{id:(R(rid)||{}).ownerId||''})}
-const RXS=['👍','❤️','😂','😮','🙏'];
 const dotsI='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
-function msgB(m,mine,kd){const rx=m.r||{},cnt={};Object.values(rx).forEach(e=>cnt[e]=(cnt[e]||0)+1);const tm=new Date(m.ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
- const chips=Object.keys(cnt).length&&!m.del?`<div style="display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;justify-content:${mine?'flex-start':'flex-end'}">${Object.keys(cnt).map(e=>`<span onclick="rxn('${kd}',${m.ts},this.dataset.e)" data-e="${e}" style="cursor:pointer;background:#fff;color:#222;border:1px solid ${rx[me]===e?'#5f9f00':'#ddd'};border-radius:12px;padding:1px 7px;font-size:13px;box-shadow:0 1px 2px #0001">${e}${cnt[e]>1?' '+cnt[e]:''}</span>`).join('')}</div>`:'';
- return `<div style="display:flex;flex-direction:column;align-items:${mine?'flex-start':'flex-end'};margin:4px 0"><div style="position:relative;max-width:80%;padding:7px 28px 7px 11px;border-radius:14px;background:${m.del?'#eceff1':mine?'var(--m)':'#fff'};color:${m.del?'#777':mine?'#fff':'#222'};box-shadow:0 1px 2px #0002;white-space:pre-wrap;word-break:break-word">${m.del?'<i>تم حذف الرسالة</i>':esc(m.t)}${m.del?'':`<button onclick="msgMenu(event,'${kd}',${m.ts},${mine?1:0})" aria-label="خيارات" style="position:absolute;top:4px;right:3px;width:22px;height:22px;border:0;background:none;color:inherit;opacity:.7;padding:0;margin:0;display:flex;align-items:center;justify-content:center;cursor:pointer">${dotsI}</button>`}<div style="font-size:10px;opacity:.7;margin-top:2px">${tm}</div></div>${chips}</div>`}
-function msgMenu(ev,kd,ts,mine){ev.stopPropagation();const o=document.getElementById('mmenu');if(o)o.remove();const u=U();if(!u)return;const canDel=mine||(kd==='s'&&isSt(u));const b=ev.currentTarget.getBoundingClientRect();
- const e=document.createElement('div');e.id='mmenu';e.style.cssText='position:fixed;z-index:100003;background:#fff;border-radius:14px;box-shadow:0 6px 24px #0004;padding:6px;min-width:190px;top:'+Math.min(b.bottom+6,innerHeight-150)+'px;left:'+Math.max(8,Math.min(b.left-80,innerWidth-210))+'px';
- e.innerHTML=`<div style="display:flex;gap:2px;justify-content:space-between;padding:2px 2px 6px;border-bottom:1px solid #eee">${RXS.map(x=>`<button data-e="${x}" onclick="rxn('${kd}',${ts},this.dataset.e);mmClose()" style="border:0;background:none;font-size:22px;padding:3px 5px;margin:0;cursor:pointer;border-radius:8px">${x}</button>`).join('')}</div>${canDel?`<button onclick="mmClose();askDel('حذف الرسالة للجميع؟',()=>delM('${kd}',${ts}))" style="display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:9px 8px;margin:0;color:#c0392b;font-size:14px;cursor:pointer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>حذف</button>`:''}`;
- document.body.appendChild(e);{const w=e.offsetWidth,l=Math.max(8,Math.min(b.left-80,document.documentElement.clientWidth-w-8));e.style.left=l+'px'}setTimeout(()=>document.addEventListener('click',mmClose,{once:true}),0)}
 function mmClose(){const o=document.getElementById('mmenu');if(o)o.remove()}
 function msgRef(kd){const u=U();if(!u||!FB_ON)return null;const F=firebase.firestore();return kd==='c'?F.collection('chats').doc(view.id):F.collection('schats').doc(isSt(u)?view.uid:u.id)}
 function msgEdit(kd,fn,okm){const ref=msgRef(kd);if(!ref)return;firebase.firestore().runTransaction(async tr=>{const sn=await tr.get(ref);if(!sn.exists)return;const r=fn(sn.data().msgs||[]);tr.update(ref,r)}).then(()=>okm&&toast(okm)).catch(()=>toast('مشكلة، جرّب تاني'))}
@@ -1458,9 +1449,10 @@ function scSync(){if(!FB_ON||!loaded)return;const u=U(),k=u?u.id+'|'+(u.role||''
  if(isSt(u))SCH.un.push(col.onSnapshot(s=>{s.docChanges().forEach(c=>{if(c.type==='removed')delete SCH.all[c.doc.id];else SCH.all[c.doc.id]=c.doc.data()});if(view.n==='schat')updSc();else if(view.n==='admin'&&atab==='sup')render();else $('#sf').innerHTML=sfHTML()},()=>{}));
  else SCH.un.push(col.doc(u.id).onSnapshot(s=>{SCH.mine=s.exists?s.data():null;if(view.n==='schat')updSc();else $('#sf').innerHTML=sfHTML()},()=>{}))}
 function schat(){const u=U();if(!u)return login();const adm=isSt(u),uid=adm?view.uid:u.id;if(!uid)return home();const d=adm?SCH.all[uid]:SCH.mine;
- return `<div class="row" style="margin-bottom:8px"><button class="btn s o" onclick="${adm?"atab='sup';go('admin')":"go('home')"}">‹ رجوع</button><b class="sp" style="margin-right:8px">🎧 ${adm?esc((d&&d.un)||'عميل'):'دعم زتونة'}</b></div><div class="card" id="scm" style="height:52vh;overflow:auto;background:#f6f6f8"></div><div class="row" style="gap:6px"><input id="scin" class="sp" maxlength="500" placeholder="اكتب رسالتك..." value="${esc(scDraft)}" oninput="scDraft=this.value" onkeydown="if(event.key==='Enter')scSend()"><button class="btn" onclick="scSend()">إرسال</button></div>`}
+ const _nm=adm?((d&&d.un)||'عميل'):'دعم زتونة';
+ return chatThread({cls:'dmv',bid:'scm',head:'<button class="icb" onclick="'+((adm?"atab='sup';go('admin')":"go('home')"))+'" aria-label="رجوع">‹</button><div class="av">'+esc(_nm.trim().charAt(0))+'</div><div class="sp"><div class="nm">'+esc(_nm)+'</div><div class="sub">فريق دعم زتونة</div></div>',body:'',input:chatInput({id:'scin',ph:'اكتب رسالتك...',send:'scSend()'})})}
 function updSc(){const el=$('#scm'),u=U();if(!el||!u)return;const adm=isSt(u),side=adm?'a':'u',uid=adm?view.uid:u.id,d=(adm?SCH.all[uid]:SCH.mine)||{},ms=d.msgs||[];
- el.innerHTML=ms.length?ms.map(m=>msgB(m,m.f===side,'s')).join(''):'<div class="muted" style="text-align:center;margin-top:40px">اكتب مشكلتك أو سؤالك وفريق الدعم هيرد عليك هنا</div>';
+ el.innerHTML=ms.length?ms.map(m=>bub({t:m.t,ts:m.ts},m.f===side,0)).join(''):chatEmpty('اكتب مشكلتك أو سؤالك وفريق الدعم هيرد عليك هنا');
  el.scrollTop=el.scrollHeight;const uk=adm?'unA':'unU';if(d[uk]>0)firebase.firestore().collection('schats').doc(uid).set({[uk]:0},{merge:true}).catch(()=>{})}
 function scSend(){const u=U();if(!u||!FB_ON)return;if(isBanned(u))return toast('⛔ الحساب محظور');const el=$('#scin'),t=(el.value||'').trim().slice(0,500);if(!t)return;const adm=isSt(u),uid=adm?view.uid:u.id,F=firebase.firestore.FieldValue,now=Date.now();
  const upd={uid,ts:now,last:t,msgs:F.arrayUnion({f:adm?'a':'u',t,ts:now})};if(!adm)upd.un=u.name||'عميل';upd[adm?'unU':'unA']=F.increment(1);
