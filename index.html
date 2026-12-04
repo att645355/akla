@@ -1567,7 +1567,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 if('serviceWorker' in navigator)try{navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.n==='courier'&&window.go)go('courier')})}catch(e){}
 const PUSH_VAPID='BEOPiMuXHill5On9wOKmIQjRFnyzq27vre5ZJqBjHw4RdU9zm6eQfbamtfX3qW04VAMOoQApL8HIvGHy93xfV8A';
 function pushOn(){const u=U();return !!(u&&u.ptok&&window.Notification&&Notification.permission==='granted')}
-function pushMsg(){try{if(!window.firebase||!firebase.messaging||!firebase.messaging.isSupported||!firebase.messaging.isSupported())return;const mg=firebase.messaging();mg.onMessage(p=>{const n=(p&&p.notification)||{},d=(p&&p.data)||{};sysNote(n.title||d.title||'زتونة',n.body||d.body||'')});try{mg.onTokenRefresh(()=>{mg.getToken().then(t=>{const u=U();if(t&&u&&t!==u.ptok){u.ptok=t;u.ptokAt=Date.now();save()}}).catch(()=>{})})}catch(e){}}catch(e){}}
+function pushMsg(){try{if(!window.firebase||!firebase.messaging||!firebase.messaging.isSupported||!firebase.messaging.isSupported())return;const mg=firebase.messaging();mg.onMessage(p=>{const n=(p&&p.notification)||{},d=(p&&p.data)||{};sysNote(n.title||d.title||'زتونة',n.body||d.body||'')});if(pushOn()&&Date.now()-((U()||{}).ptokAt||0)>6048e5)mg.getToken().then(t=>{const u=U();if(t&&u&&t!==u.ptok){u.ptok=t;u.ptokAt=Date.now();save()}}).catch(()=>{})}catch(e){}}
 async function ask(){
  const u=U();if(!u)return toast('سجّل دخول الأول');
  if(!('Notification' in window)||!('serviceWorker' in navigator))return toast('المتصفح ده مش بيدعم الإشعارات');
