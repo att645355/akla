@@ -47,6 +47,7 @@ body.dmv main{padding:0!important;max-width:none}
 .dmw{display:flex;flex-direction:column;height:var(--vh,100dvh);background:#0f1608}
 .dmw .dmh{border-radius:0;margin:0;flex:none}
 .dmw .dmb{flex:1;max-height:none!important;min-height:0;border-radius:0;border:0}
+.dmm .tk.sn{color:#4cb8ff!important}.dmm .tk.sd{color:#cfd9bb!important}
 .dmc{display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(24,32,12,.95);flex:none}
 .dmc input{flex:1}
 .dmn{padding:12px;text-align:center;color:#b9c6a0;background:rgba(24,32,12,.95);font-size:14px;flex:none}
@@ -1170,8 +1171,8 @@ function dmChat(uid){uid=uid||view.id;const u=U();if(!u)return login();const p=C
  if(!C.profiles[uid]&&FB_ON&&!dmChat.f[uid]){dmChat.f[uid]=1;firebase.firestore().collection('profiles').doc(uid).get().then(x=>{if(x.exists){C.profiles[uid]=x.data();rebuild();render()}}).catch(()=>{})}
  dmWatch(uid);dmSeen(id);
  const ms=Object.values(DM.msgs).sort((a,b)=>(a.ts||0)-(b.ts||0));
- const tk='<svg class="tk" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5l3.2 3.2L11 6.5"/><path d="M8 11.8l1 .9L15.5 6.5"/></svg>';
- const bubbles=ms.length?ms.map(m=>'<div class="dmm '+(m.uid===me?'me':'ot')+'">'+esc(m.t)+'<small>'+new Date(m.ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+(m.uid===me?tk:'')+'</small></div>').join(''):'<div class="muted" style="text-align:center;margin:auto;color:#b9c6a0">'+(d||!DMREQ?'':'ابعت رسالة تعريف واحدة عشان يقبل طلبك')+'</div>';
+ const oseen=((d&&d.seen)||{})[uid]||0;const tkf=(two,cl)=>'<svg class="tk '+cl+'" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5l3.2 3.2L11 6.5"/>'+(two?'<path d="M8 11.8l1 .9L15.5 6.5"/>':'')+'</svg>';
+ const bubbles=ms.length?ms.map(m=>'<div class="dmm '+(m.uid===me?'me':'ot')+'">'+esc(m.t)+'<small>'+new Date(m.ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+(m.uid===me?(oseen>=(m.ts||0)?tkf(1,'sn'):tkf(0,'sd')):'')+'</small></div>').join(''):'<div class="muted" style="text-align:center;margin:auto;color:#b9c6a0">'+(d||!DMREQ?'':'ابعت رسالة تعريف واحدة عشان يقبل طلبك')+'</div>';
  const st=d?(DMREQ?(d.st||'ok'):'ok'):(DMREQ?'new':'old'),iReq=!d||d.req===me,rc=(d&&d.rc)||1;
  const iBlocked=blk.includes(me),otherBlocked=blk.includes(uid);
  const box=(ph,max)=>'<div class="dmc"><input id="dmi" class="sp" maxlength="'+max+'" placeholder="'+ph+'" onkeydown="if(event.key===\'Enter\')dmSend(\''+uid+'\')"><button class="snd" aria-label="إرسال" onclick="dmSend(\''+uid+'\')">'+CHSEND+'</button></div>';
