@@ -53,7 +53,7 @@ body.chatv main{padding:8px 12px 110px}
 .dmsq input{font-size:16px!important}
 #dmi,#aqi{font-size:16px!important;min-width:0}
 body.dmv .nav,body.dmv #sf,body.dmv header,body.aqc header{display:none!important}
-body.cv header{display:none!important}body.cv main{padding-top:14px}
+body.cv header{display:none!important}body.cv main{padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
 body.dmv main{padding:0!important;max-width:none}
 .dmw{display:flex;flex-direction:column;height:var(--vh,100dvh);background:#0f1608}
 .dmw .dmh{border-radius:0;margin:0;flex:none}
@@ -74,10 +74,21 @@ body.dmv main{padding:0!important;max-width:none}
 .cth .cqc .un{color:#b9c6a0!important;font-size:12.5px;text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:205px}
 .chempty{margin:auto;text-align:center;color:#9fb184;font-size:13.5px;line-height:1.9;padding:20px 12px;border:1px dashed rgba(182,226,58,.22);border-radius:16px;background:rgba(255,255,255,.03);max-width:280px}
 .chatf{display:flex;gap:8px;padding:8px 10px;background:rgba(18,24,10,.95);border-top:1px solid rgba(182,226,58,.14);flex:none}
+.chatf.plain{background:none;border-top:0;justify-content:center;padding:12px 12px 6px}
+.chatf.plain .btn{flex:none;width:auto;max-width:230px;padding:11px 24px;border-radius:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#ffd9d9;box-shadow:none}
 .chatf .btn{flex:1;margin:0;padding:12px 10px;border-radius:14px;font-size:15px;font-weight:800;border:1px solid transparent;box-shadow:none}
 .chatf .btn.g{background:rgba(111,159,44,.55);border-color:rgba(182,226,58,.5);color:#f4f8ea}
 .chatf .btn.x{background:transparent;border-color:rgba(255,150,150,.45);color:#ffd9d9}
 .aord{padding:0 0 6px}
+.aqw .aord .card{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important;color:#f2fbe4}
+.aqw .aord .card b,.aqw .aord .card div,.aqw .aord .card span{color:inherit}
+.aqw .aord .card .muted{color:#cfe2b4!important}
+.aqw .aord .card .price{color:#d7f59a!important}
+.aqw .aord .aqk{background:rgba(255,255,255,.16);color:#eaffc4}
+.aqw .aord .aqtn{color:#cfe2b4}
+.aqw .aord .aqtn.done,.aqw .aord .aqtn.now{color:#eaffc4}
+.aqw .aord .aqtn i{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.22)}
+.aqw .aord .aqtn.done i,.aqw .aord .aqtn.now i{background:#d7f59a;border-color:#d7f59a}
 .mhHead{background:#fff;border:1px solid #e4e8dc;border-radius:22px;padding:14px;color:#22261c;margin-bottom:12px;box-shadow:0 1px 4px #0000000f}
 .mhHi{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#5b6b45;margin-bottom:10px}
 .mhDots{margin-inline-start:auto;width:32px;height:32px;border-radius:10px;border:1px solid #e4e8dc;background:#f7f9f2;color:#5b6b45;font-size:17px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 0 5px;flex:none}
@@ -1021,7 +1032,7 @@ function askr(){const u=U();if(!u)return login();const a=ASK.mine[view.id];if(!a
  const top=isC?`<div class="cqc">${a.img?`<div class="cqi" style="background-image:url('${a.img}')"></div>`:avatar({name:a.name||'عميل'},'sm')}<div class="sp"><b>${nmHTML(a.uid,a.name||'العميل')}</b><a class="un" href="${map}" target="_blank" rel="noopener">${esc(a.addr)}</a></div><a class="cqn" target="_blank" rel="noopener" href="${map}" aria-label="الموقع">${IC_MAP}</a></div>`:`<div class="cqc">${a.cid?avatar(Object.assign({},cp,{name:cnm}),'sm'):`<div class="cqi"></div>`}<div class="sp"><b>${nmHTML(a.cid,cnm)}</b><div class="un">مندوب زتونة</div></div><div class="cqa">${cph?`<a class="cqn" href="tel:${esc(cph)}" aria-label="اتصل بالمندوب">${IC_CALL}</a>`:''}${wa?`<a class="cqn wa" target="_blank" rel="noopener" href="${wa}" aria-label="واتساب">${IC_WA}</a>`:''}</div></div>`;
  setTimeout(()=>{const e=document.getElementById('aqsc');if(e)e.scrollTop=e.scrollHeight},0);
  const _ord='<div class="aord">'+aqTl(a.st)+'<div class="card"><div class="row"><span class="aqk">'+tag+'</span><b class="sp" style="font-size:14px">'+esc(a.what)+'</b></div></div>'+sum+'</div>';
- const _foot=(a.st==='done'||a.st==='cancel')?'<div class="chatf"><button class="btn x" onclick="chatEndAsk(\''+a.id+'\')">إلغاء الدردشة</button></div>':(acts?'<div class="chatf">'+acts+'</div>':'');
+ const _foot=(a.st==='done'||a.st==='cancel')?'<div class="chatf plain"><button class="btn x" onclick="chatEndAsk(\''+a.id+'\')">إلغاء الدردشة</button></div>':(acts?'<div class="chatf">'+acts+'</div>':'');
  return chatThread({cls:'aqw',bid:'dmbx',head:'<button class="icb" onclick="go(\''+(isC?'courier':'home')+'\')" aria-label="رجوع">‹</button>'+top,body:_ord+'<div class="aqb" id="aqm"></div>',foot:_foot,input:chatInput({id:'aqi',ph:'اكتب رسالتك...',send:'aqSend()'})})}
 function askHidden(id){try{if((ASK.hide||{})[id])return 1;const l=JSON.parse(localStorage.getItem('askhid_'+me)||'[]');return l.indexOf(id)>=0?1:0}catch(e){return 0}}
 function chatEndAsk(id){try{ASK.hide=ASK.hide||{};ASK.hide[id]=1;const k='askhid_'+me;const l=JSON.parse(localStorage.getItem(k)||'[]');if(l.indexOf(id)<0){l.push(id);localStorage.setItem(k,JSON.stringify(l))}}catch(e){}toast('تم إيقاف الدردشة');go('home')}
