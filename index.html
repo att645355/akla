@@ -1127,7 +1127,7 @@ function dmChat(uid){const u=U();if(!u)return login();const p=C.profiles[uid]||{
  return '<div class="dmh"><button class="icb" onclick="dmUnwatch();go(\'chats\')" aria-label="رجوع">‹</button><div class="chav" '+img+'>'+ini+'</div><div class="sp"><div class="chn"><b>'+nmHTML(uid,p.name)+'</b></div><div class="muted" style="font-size:12px">حساب موثّق</div></div><button class="icb" onclick="dmMenu(\''+uid+'\')" aria-label="خيارات">⋯</button></div><div class="dmb" id="dmbx">'+bubbles+'</div>'+composer}
 function chats(){const u=U();if(!u)return login();
  const hid=dmHidden(),q=(DM.q||'').trim();
- const askRows=Object.values(ASK.mine).filter(a=>a&&(a.uid===me||a.cid===me)&&!hid.includes(a.id)).map(a=>{const l=(ASK.msgs[a.id]||[]).slice(-1)[0]||null;return{kind:'a',id:a.id,uid:a.uid===me?a.cid:a.uid,p:chatPartner(a),last:l,st:a.st==='picked'?'في الطريق':a.st==='taken'?'قبل الطلب':a.st==='done'?'اتسلّم':a.st==='cancel'?'اتلغى':'بندوّر على مندوب',ts:(l&&l.ts)||a.ts||0}});
+ const askRows=Object.values(ASK.mine).filter(a=>a&&(a.uid===me||a.cid===me)&&!hid.includes(a.id)&&(a.uid===me?a.cid:a.uid)).map(a=>{const l=(ASK.msgs[a.id]||[]).slice(-1)[0]||null;return{kind:'a',id:a.id,uid:a.uid===me?a.cid:a.uid,p:chatPartner(a),last:l,st:a.st==='picked'?'في الطريق':a.st==='taken'?'قبل الطلب':a.st==='done'?'اتسلّم':a.st==='cancel'?'اتلغى':'بندوّر على مندوب',ts:(l&&l.ts)||a.ts||0}});
  const dmRows=Object.values(DM.list).filter(d=>!hid.includes(d.id)).map(d=>{const other=(d.members||[]).find(x=>x!==me)||'';return{kind:'d',id:d.id,uid:other,p:Object.assign({id:other},C.profiles[other]||{}),last:d.last||null,st:'محادثة',ts:(d.last&&d.last.ts)||d.ts||0}}).filter(r=>r.uid);
  const rows=[...askRows,...dmRows].sort((x,y)=>(y.ts||0)-(x.ts||0));
  let search='';
