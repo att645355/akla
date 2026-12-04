@@ -816,10 +816,10 @@ function rest(){const r=R(view.id),u=U();if(!r)return home();const fol=u&&u.foll
  `${r.menu.length?`<div class="card" style="padding:8px"><input id="mq" type="search" placeholder="🔍 دوّر في منيو ${esc(r.name)}" value="${mqR===r.id?esc(mq):''}" oninput="mq=this.value;mqR='${r.id}';document.getElementById('mlist').innerHTML=menuList('${r.id}')" style="margin:0"></div>`:''}${secChips(r)}<div id="mlist">${menuList(r.id)}</div>`}`}
 
 /* ---------- أنواع المتاجر والأقسام ---------- */
-const TYPES=[['rest','🍽️ مطعم'],['market','🛒 سوبر ماركت'],['shop','🏬 متجر']];
+const TYPES=[['rest','مطعم'],['market','سوبر ماركت'],['shop','متجر']];const TYPEIC={rest:'store',market:'bag',shop:'store'};
 const SEC_PRESETS=['جبن','ألبان','مجمدات','خضار وفواكه','لحوم ودواجن','مشروبات','مخبوزات','معلبات','منظفات','سناكس وحلويات'];
 const hasSecs=r=>!!r&&((r.type&&r.type!=='rest')||(r.secs&&r.secs.length));
-const typeTag=r=>r.type&&r.type!=='rest'?`<div style="margin-top:4px"><span class="tag">${(TYPES.find(t=>t[0]===r.type)||[0,''])[1]}</span></div>`:'';
+const typeTag=r=>r.type&&r.type!=='rest'?`<div style="margin-top:4px"><span class="tag" style="display:inline-flex;align-items:center;gap:5px">${mhi(TYPEIC[r.type]||'store',13)}${(TYPES.find(t=>t[0]===r.type)||[0,''])[1]}</span></div>`:'';
 let msec=null,msecR='';
 function setMsec(id,rid){msec=id||null;msecR=rid;render()}
 function secChips(r){if(!hasSecs(r)||!(r.secs||[]).length)return '';const on=msecR===r.id?msec:null,cnt=id=>r.menu.filter(d=>d.sec===id).length,un=r.menu.filter(d=>!(r.secs||[]).some(x=>x.id===d.sec)).length;
@@ -1383,7 +1383,7 @@ function ordHide(id){const o=db.orders.find(x=>x.id===id);if(!o||o.oid!==me)retu
 function ordDel(id){const o=db.orders.find(x=>x.id===id);if(!o||o.oid!==me||o.status!=='done')return;askDel('تحذف الطلب ده نهائيا؟ مش هيتسترجع وهيتشال من سجل العميل كمان.',()=>{firebase.firestore().collection('orders').doc(id).delete().then(()=>{db.orders=db.orders.filter(x=>x.id!==id);delete C.orders[id];toast('اتحذف نهائيا');render()}).catch(()=>toast('مقدرتش أحذف الطلب'))})}
 const visC=d=>(d.msgs||[]).filter(m=>m.ts>(d.xs||0));
 function inboxUI(r){const l=Object.entries(CH.inbox).filter(([_,d])=>visC(d).length).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
- return l.length?l.map(([id,d])=>`<div class="card" onclick="go('dm',{id:'${d.uid}'})"><div class="row"><b class="sp">👤 ${esc(d.cu||'عميل')}</b>${d.unS?`<span class="tag" style="background:#e53935;color:#fff">${d.unS} جديد</span>`:''}</div><div class="muted">${esc(String((visC(d).filter(m=>!m.del).pop()||{t:'تم حذف الرسالة'}).t).slice(0,80))}</div></div>`).join(''):'<div class="card muted">لسه مفيش رسائل من العملاء</div>'}
+ return l.length?l.map(([id,d])=>`<div class="card" onclick="go('dm',{id:'${d.uid}'})"><div class="row"><b class="sp" style="display:inline-flex;align-items:center;gap:6px">${mhi('user',14)}${esc(d.cu||'عميل')}</b>${d.unS?`<span class="tag" style="background:#e53935;color:#fff">${d.unS} جديد</span>`:''}</div><div class="muted">${esc(String((visC(d).filter(m=>!m.del).pop()||{t:'تم حذف الرسالة'}).t).slice(0,80))}</div></div>`).join(''):'<div class="card muted">لسه مفيش رسائل من العملاء</div>'}
 /* ---------- لوحة المطعم ---------- */
 let dtab='orders',imgData=null;
 function dash(){const r=myRest();if(!r||!stLive(r))return '<div class="card">مفيش مطعم موثّق على حسابك</div>';if(r.needTerms&&!r.terms)return termsStep(r);if(r.needTerms&&!r.setupDone)return setupStep(r);if(dtab==='orders')try{localStorage.setItem('ordSeen_'+me,String(Date.now()))}catch(e){}
