@@ -27,6 +27,33 @@ main{max-width:900px;margin:0 auto;padding:14px 14px 90px}
 .chd{width:9px;height:9px;border-radius:50%;background:var(--m);display:block}
 
 body.chatv header{display:none}
+/* ===== palette: one olive token set ===== */
+:root{--bg:#0f1a08;--bg2:#1d3a00;--surf:rgba(255,255,255,.07);--surf2:rgba(0,0,0,.22);--bd:rgba(182,226,58,.18);--pri:rgba(111,159,44,.5);--pri-bd:rgba(182,226,58,.5);--pri-on:#f4f8ea;--txt:#eef2e6;--mut:#b9c6a0;--acc:#cfe39a;--danger:#ff8a80;--m:#6f9f2c;--d:#eef2e6;--g:#0f1a08}
+html{background:#0f1a08}
+body{background:linear-gradient(180deg,#0f1a08 0%,#1d3a00 70%,#26480a 100%) fixed!important;color:var(--txt);min-height:100vh}
+header{background:rgba(15,26,8,.92)!important;border-bottom:1px solid var(--bd)!important}
+header h1{color:var(--acc)!important}
+.card,.chats,.sheet,.dmh,[class*="aqcard"]{background:var(--surf)!important;border:1px solid var(--bd);box-shadow:none!important;color:var(--txt);backdrop-filter:blur(10px)}
+.btn{background:var(--pri)!important;border:1px solid var(--pri-bd)!important;color:var(--pri-on)!important;box-shadow:none!important}
+.btn.o{background:transparent!important;color:var(--acc)!important}
+.btn.g{background:var(--pri)!important}
+.btn.x{background:rgba(255,255,255,.12)!important;border-color:var(--bd)!important}
+input,textarea,select{background:rgba(255,255,255,.07)!important;color:var(--txt)!important;border:1px solid var(--bd)!important}
+input::placeholder,textarea::placeholder{color:var(--mut)}
+select option{background:#16240a;color:var(--txt)}
+.tag{background:rgba(182,226,58,.14)!important;color:var(--acc)!important}
+.muted,.slbl,.un{color:var(--mut)!important}
+.price{color:var(--acc)!important}
+.cover{background:linear-gradient(135deg,#26420a,#4d6f1a)!important}
+a,.lk{color:var(--acc)}
+h1,h2,h3,b,strong{color:inherit}
+[style*="background:#fff"],[style*="background:#f4f9e6"],[style*="background:#f1f9df"],[style*="background:#eef6dc"],[style*="background:#eff7dd"],[style*="background:#f7f9f1"],[style*="background:#fafafa"],[style*="background:#f9f9f9"],[style*="background:#f4f4f7"],[style*="background:#fde8e8"],[style*="background:#fff8e1"]{background:var(--surf)!important;color:var(--txt)!important}
+[style*="color:#3f6b00"],[style*="color:#4a7d00"],[style*="color:#5f9f00"]{color:var(--acc)!important}
+[style*="color:#777"],[style*="color:#555"],[style*="color:#666"]{color:var(--mut)!important}
+[style*="#a3d100"],[style*="#b6e23a"],[style*="#7fc400"]{background-image:none!important}
+.chrow{border-bottom-color:rgba(255,255,255,.07)!important}
+.nav{background:rgba(15,26,8,.95)!important;border:1px solid var(--bd)}
+
 .ob{background:transparent!important;border-radius:0!important;padding:4px 2px!important}
 html,body{overflow-x:hidden;max-width:100%}
 body.chatv main{padding:8px 12px 110px}
