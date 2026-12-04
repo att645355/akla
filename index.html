@@ -386,6 +386,7 @@ main{padding-bottom:120px!important}
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js"></script>
 <script>
 /* ====== إعدادات Firebase ======
    الحسابات: Firebase Auth · البيانات: Firestore · الصور: Storage.
@@ -412,7 +413,7 @@ let loaded=false;
 let FS=null,SUBS=[],CORE={},ordN=0,rbT=0,warnT=0;
 const C={profiles:{},users:{},stores:{},orders:{},stats:{},meta:{},reviews:{},crev:{},coupons:{},sviews:{},vouchers:{},spins:{}};
 const PUBF=['name','username','img','role','courier','follows','stories','banned','banUntil','avail','blue','sv'];
-const PRIVF=['email','phone','address','lat','lng','city','_ad','orders','mgrPh','favs','cterms','avail','chid'];
+const PRIVF=['email','phone','address','lat','lng','city','_ad','orders','mgrPh','favs','cterms','avail','chid','ptok','ptokAt'];
 const clean=o=>JSON.parse(JSON.stringify(o));
 const stab=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,c)=>(a[c]=x[c],a),{}):x);
 const pickF=(o,fs)=>{const r={};fs.forEach(k=>{if(o[k]!==undefined&&o[k]!==null)r[k]=o[k]});return r};
@@ -423,7 +424,7 @@ function rebuild(){const m=C.meta,cl=m.cats&&m.cats.list;
   orders:Object.entries(C.orders).map(([id,o])=>({...clean(o),id})).sort((a,b)=>(a.ts||0)-(b.ts||0)),
   cats:cl?cl.map(c=>[c.e,c.n]):undefined,banned:{emails:[],phones:[],...(m.banned||{})},support:m.support||{},
   vouchers:Object.entries(C.vouchers).map(([id,v])=>({...clean(v),id})),stats:C.stats,reviews:Object.entries(C.reviews).map(([id,v])=>({...v,id})),crev:Object.entries(C.crev).map(([id,v])=>({...v,id})),coupons:Object.entries(C.coupons).map(([id,v])=>({...v,id}))}}
-function sched(){clearTimeout(rbT);rbT=setTimeout(()=>{ordReady=!me||ordN>=(isStaffId()?1:3);loaded=!!(CORE.profiles&&CORE.stores&&CORE.cats&&CORE.stats);rebuild();if(loaded&&me&&fbAuth.currentUser&&(CORE.users||CORE[me])&&!C.profiles[me])ensureProfile(fbAuth.currentUser);checkNewOrders();svBackfill();grantV();grantO3();if(loaded&&!window._dl){window._dl=1;deepLink()}render()},40)}
+function sched(){clearTimeout(rbT);rbT=setTimeout(()=>{ordReady=!me||ordN>=(isStaffId()?1:3);loaded=!!(CORE.profiles&&CORE.stores&&CORE.cats&&CORE.stats);rebuild();if(loaded&&me&&fbAuth.currentUser&&(CORE.users||CORE[me])&&!C.profiles[me])ensureProfile(fbAuth.currentUser);checkNewOrders();svBackfill();grantV();grantO3();if(loaded&&!window._dl){window._dl=1;deepLink()}if(loaded&&!window._pm&&pushOn()){window._pm=1;pushMsg()}render()},40)}
 const isSt=u=>!!(u&&(u.role==='admin'||u.role==='sup'));const isStaffId=()=>!!(me&&C.profiles[me]&&(C.profiles[me].role==='admin'||C.profiles[me].role==='sup'));const tgtOk=(a,u)=>!!(a&&u&&u.role!=='admin'&&!(a.role==='sup'&&u.role==='sup'));const ubl=u=>u&&u.blue?vsvg(['#4cb8ff','#0a66c2'],'حساب موثّق','gub'+String(u.id||'').replace(/\W/g,'').slice(0,8)):'';const sbd=u=>ubl(u)+(u&&u.role==='admin'?vgold('gs'+String(u.id||'').replace(/\W/g,'').slice(0,8)):u&&u.role==='sup'?vsvg(['#ffd43b','#f59f00'],'مشرف','gs'+String(u.id||'').replace(/\W/g,'').slice(0,8)):'');
 const OWNER_NM='زيتونة';
 const isOwnerId=id=>!!(id&&C.profiles[id]&&C.profiles[id].role==='admin');
@@ -506,6 +507,7 @@ function sysNote(t,b){try{if(!window.Notification||Notification.permission!=='gr
 function cnote(o){const r=R(o.rid)||{};const e=document.createElement('div');e.className='cn';e.innerHTML=`<b>طلب توصيل جديد ليك</b><div>${esc(r.name||'')} ← ${esc(o.addr)}</div><div class="muted" style="color:#bbb">اضغط للقبول أو الرفض</div>`;e.onclick=()=>{e.remove();go('courier')};document.body.appendChild(e);setTimeout(()=>e.remove(),15000);sysNote('طلب جديد من '+(r.name||'مطعم'),(o.addr||'')+(o.total?' · '+o.total.toFixed(0)+' ج':''))}
 function go(n,p){imgData=null;pIcon=null;view={n,...p};render();window.scrollTo(0,0)}
 function deepLink(){try{const q=new URLSearchParams(location.search),rid=q.get('r'),uid=q.get('u');
+ if(q.get('n')==='courier'&&U()&&U().courier)return go('courier');
  if(rid){const k=cleanU(rid),r=db.restaurants.find(x=>x.id===rid)||db.restaurants.find(x=>x.username&&cleanU(x.username)===k);if(r)return go('rest',{id:r.id})}
  if(uid){const k=cleanU(uid),u=db.users.find(x=>x.id===uid)||db.users.find(x=>x.username&&cleanU(x.username)===k);if(u)return go('uprof',{id:u.id})}}catch(e){}}
 function copyTxt(t,m){const ok=()=>toast(m||'اتنسخ اللينك ✓');try{navigator.clipboard.writeText(t).then(ok,()=>{const e=document.createElement('textarea');e.value=t;document.body.appendChild(e);e.select();document.execCommand('copy');e.remove();ok()})}catch(e){const e2=document.createElement('textarea');e2.value=t;document.body.appendChild(e2);e2.select();document.execCommand('copy');e2.remove();ok()}}
@@ -1562,7 +1564,25 @@ function crej(id){const o=db.orders.find(x=>x.id===id);if(!o||o.cid!==me)return;
 function pickup(id){const o=db.orders.find(x=>x.id===id);if(!o)return;if(o.cid===me&&ctLock())return;o.status='out';o.outAt=Date.now();save();toast('بدأت التوصيل 🛵');render()}
 function deliver(id){const o=db.orders.find(x=>x.id===id);if(!o)return;if(o.cid===me&&ctLock())return;o.status='done';o.doneAt=Date.now();if(o.dfee==null)o.dfee=DELIVERY;save();toast('تم التسليم ✓ شكرًا يا بطل');render()}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-function ask(){try{Notification.requestPermission().then(()=>render())}catch(e){toast('المتصفح مش بيدعم الإشعارات')}}
+if('serviceWorker' in navigator)try{navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.n==='courier'&&window.go)go('courier')})}catch(e){}
+const PUSH_VAPID='BEOPiMuXHill5On9wOKmIQjRFnyzq27vre5ZJqBjHw4RdU9zm6eQfbamtfX3qW04VAMOoQApL8HIvGHy93xfV8A';
+function pushOn(){const u=U();return !!(u&&u.ptok&&window.Notification&&Notification.permission==='granted')}
+function pushMsg(){try{if(!window.firebase||!firebase.messaging||!firebase.messaging.isSupported||!firebase.messaging.isSupported())return;const mg=firebase.messaging();mg.onMessage(p=>{const n=(p&&p.notification)||{},d=(p&&p.data)||{};sysNote(n.title||d.title||'زتونة',n.body||d.body||'')})}catch(e){}}
+async function ask(){
+ const u=U();if(!u)return toast('سجّل دخول الأول');
+ if(!('Notification' in window)||!('serviceWorker' in navigator))return toast('المتصفح ده مش بيدعم الإشعارات');
+ try{
+  if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){render();return toast('الإشعارات مقفولة - فعّلها من إعدادات المتصفح')}}
+  if(!window.firebase||!firebase.messaging)return toast('الإشعارات مش متاحة دلوقتي');
+  if(!firebase.messaging.isSupported||!firebase.messaging.isSupported())return toast('المتصفح ده مش بيدعم إشعارات جوجل');
+  if(!PUSH_VAPID)return toast('الإشعارات هتشتغل بعد ما نفعّل الإرسال');
+  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
+  const mg=firebase.messaging();try{mg.useServiceWorker(reg)}catch(e){}
+  const tok=await mg.getToken({vapidKey:PUSH_VAPID});
+  if(!tok)return toast('مقدرناش نجهّز توكن الإشعارات');
+  u.ptok=tok;u.ptokAt=Date.now();save();pushMsg();toast('الإشعارات اتفعّلت ✓');render();
+ }catch(e){toast('الإشعارات مش متاحة دلوقتي')}
+}
 const MHI={store:'<path d="M4 9h16l-1.2-4.2A2 2 0 0 0 16.9 3H7.1a2 2 0 0 0-1.9 1.8z"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/>',
  pin:'<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -1610,7 +1630,7 @@ function courier(){const u=U();if(!u)return login();if(!u.courier)return home();
   +'</div>'
   +'<div class="mhSum"><div class="mhS"><b>'+req.length+'</b><span>جديد</span></div><div class="mhS"><b>'+act.length+'</b><span>شغّال</span></div><div class="mhS"><b>'+today.length+'</b><span>اتسلّم النهاردة</span></div><div class="mhS"><b>'+earnToday.toFixed(0)+'</b><span>ج النهاردة</span></div></div></div>'
   +(act.length?'<div class="mhBanner">'+mhi('bike',17)+'موقعك بيتشارك مع العميل دلوقتي - سيب الصفحة مفتوحة</div>':'')
-  +(window.Notification&&Notification.permission==='default'?'<button class="btn s o" onclick="ask()" style="margin-bottom:10px;display:inline-flex;align-items:center;gap:6px">'+mhi('bell',15)+'فعّل الإشعارات</button>':'')
+  +(!pushOn()?'<button class="btn s o" onclick="ask()" style="margin-bottom:10px;display:inline-flex;align-items:center;gap:6px">'+mhi('bell',15)+'فعّل الإشعارات</button>':'')
   +askCour()+askMine()
   +(req.length?sec('طلبات جديدة',req.length)+req.map(o=>mhCard(o,'new')).join(''):'')
   +(out.length?sec('في الطريق',out.length)+out.map(o=>mhCard(o,'out')).join(''):'')
