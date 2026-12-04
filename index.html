@@ -78,13 +78,25 @@ body.dmv main{padding:0!important;max-width:none}
 .chatf .btn.g{background:rgba(111,159,44,.55);border-color:rgba(182,226,58,.5);color:#f4f8ea}
 .chatf .btn.x{background:transparent;border-color:rgba(255,150,150,.45);color:#ffd9d9}
 .aord{padding:0 0 6px}
-.mhHead{background:linear-gradient(160deg,#1b2809,#2c4014);border-radius:22px;padding:15px 14px 14px;color:#f1f6e4;margin-bottom:12px}
-.mhHi{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:#c3d3a8;margin-bottom:11px}
+.mhHead{background:#fff;border:1px solid #e4e8dc;border-radius:22px;padding:14px;color:#22261c;margin-bottom:12px;box-shadow:0 1px 4px #0000000f}
+.mhHi{display:flex;align-items:baseline;gap:6px;font-size:13px;color:#6b7f4e;margin-bottom:10px}
+.mhAv{display:flex;align-items:center;gap:11px;border-radius:16px;padding:12px;margin:0 0 12px;cursor:pointer;user-select:none;border:1px solid #e4e8dc;background:#f6f8f1;transition:background .18s,border-color .18s}
+.mhAv.on{background:#f2f9e4;border-color:#cbe39a}
+.mhSw{width:46px;height:27px;border-radius:99px;background:#d6dccb;position:relative;flex:none;transition:background .18s}
+.mhSw i{position:absolute;top:3px;inset-inline-start:3px;width:21px;height:21px;border-radius:99px;background:#fff;box-shadow:0 1px 3px #0003;transition:inset-inline-start .18s}
+.mhAv.on .mhSw{background:#7cb518}
+.mhAv.on .mhSw i{inset-inline-start:22px}
+.mhAvT{min-width:0;flex:1}
+.mhAvT b{display:block;font-size:14.5px;color:#5b6b45;line-height:1.3}
+.mhAv.on .mhAvT b{color:#3d6b00}
+.mhAvT em{display:block;font-style:normal;font-size:11.5px;color:#8a9a70;margin-top:2px;line-height:1.4}
+.mhAv.on .mhAvT em{color:#5f7a2a}
+.mhAvc{flex:none;width:30px;height:30px;border-radius:99px;background:#eef2e6;display:flex;align-items:center;justify-content:center;color:#6b7f4e}
 .mhHi b{font-size:17px;color:#f4f8ea}
 .mhSum{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.mhS{background:rgba(255,255,255,.07);border:1px solid rgba(182,226,58,.18);border-radius:14px;padding:9px 3px;text-align:center}
-.mhS b{display:block;font-size:17px;color:#eaffc4;line-height:1.25}
-.mhS span{font-size:10px;color:#b9c6a0;display:block;margin-top:1px}
+.mhS{background:#f7f9f2;border:1px solid #e9ede1;border-radius:14px;padding:9px 3px;text-align:center}
+.mhS b{display:block;font-size:18px;color:#22330a;line-height:1.25;font-weight:800}
+.mhS span{font-size:10px;color:#6b7f4e;display:block;margin-top:1px}
 .mhSec{display:flex;align-items:center;gap:7px;margin:16px 2px 8px;font-size:14.5px;font-weight:800;color:#2f4d0a}
 .mhSec i{width:6px;height:6px;border-radius:99px;background:#5f9f00;flex:none}
 .mhSec em{margin-inline-start:2px;font-size:12px;color:#3d6b00;font-weight:700;font-style:normal;background:#eef4e2;border-radius:999px;padding:1px 8px}
@@ -383,7 +395,7 @@ let loaded=false;
 let FS=null,SUBS=[],CORE={},ordN=0,rbT=0,warnT=0;
 const C={profiles:{},users:{},stores:{},orders:{},stats:{},meta:{},reviews:{},crev:{},coupons:{},sviews:{},vouchers:{},spins:{}};
 const PUBF=['name','username','img','role','courier','follows','stories','banned','banUntil','avail','blue','sv'];
-const PRIVF=['email','phone','address','lat','lng','city','_ad','orders','mgrPh','favs','cterms'];
+const PRIVF=['email','phone','address','lat','lng','city','_ad','orders','mgrPh','favs','cterms','avail'];
 const clean=o=>JSON.parse(JSON.stringify(o));
 const stab=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,c)=>(a[c]=x[c],a),{}):x);
 const pickF=(o,fs)=>{const r={};fs.forEach(k=>{if(o[k]!==undefined&&o[k]!==null)r[k]=o[k]});return r};
@@ -1561,7 +1573,12 @@ function courier(){const u=U();if(!u)return login();if(!u.courier)return home();
  const today=k.ds.filter(o=>(+o.doneAt||+o.ts||0)>=+t0);const earnToday=today.reduce((a,o)=>a+(o.dfee??DELIVERY),0);
  const askOpen=Object.keys(ASK.open||{}).length;
  const sec=(t,n,cls)=>'<div class="mhSec"><i></i>'+t+(n?'<em>'+n+'</em>':'')+'</div>';
+ const av=u.avail===true,canAv=cpOk(u);
  return '<div class="mhHead"><div class="mhHi">أهلاً <b>'+esc((u.name||'كابتن').split(' ')[0])+'</b></div>'
+  +'<div class="mhAv'+(av?' on':'')+'" role="switch" aria-checked="'+(av?'true':'false')+'" onclick="setAvail()">'
+  +'<span class="mhSw"><i></i></span><span class="mhAvT"><b>'+(av?'متاح للتوصيل':'مش متاح')+'</b><em>'+(av?'الطلبات الجديدة بتوصلك':(canAv?'شغّل الزرار عشان يوصلك طلبات جديدة':'ضيف صورتك واسمك الثنائي الأول عشان تقدر تبقى متاح'))+'</em></span>'
+  +(canAv?'':'<span class="mhAvc" onclick="event.stopPropagation();go(\'sedit\')" aria-label="استكمل بياناتك">'+mhi('user',15)+'</span>')
+  +'</div>'
   +'<div class="mhSum"><div class="mhS"><b>'+req.length+'</b><span>جديد</span></div><div class="mhS"><b>'+act.length+'</b><span>شغّال</span></div><div class="mhS"><b>'+today.length+'</b><span>اتسلّم النهاردة</span></div><div class="mhS"><b>'+earnToday.toFixed(0)+'</b><span>ج النهاردة</span></div></div></div>'
   +(act.length?'<div class="mhBanner">'+mhi('bike',17)+'موقعك بيتشارك مع العميل دلوقتي - سيب الصفحة مفتوحة</div>':'')
   +(window.Notification&&Notification.permission==='default'?'<button class="btn s o" onclick="ask()" style="margin-bottom:10px;display:inline-flex;align-items:center;gap:6px">'+mhi('bell',15)+'فعّل الإشعارات</button>':'')
@@ -1570,7 +1587,7 @@ function courier(){const u=U();if(!u)return login();if(!u.courier)return home();
   +(out.length?sec('في الطريق',out.length)+out.map(o=>mhCard(o,'out')).join(''):'')
   +(picked.length?sec('مستلمة من المحل',picked.length)+picked.map(o=>mhCard(o,'picked')).join(''):'')
   +(k.n?sec('تم التسليم',k.n)+k.ds.slice().reverse().slice(0,10).map(o=>'<div class="mhDone">'+mhi('check',16)+'<b>'+esc((R(o.rid)||{}).name||'')+'</b><span>'+esc(o.uname||'')+'</span><span style="margin-inline-start:auto">'+((o.dfee??DELIVERY)).toFixed(0)+' ج</span></div>').join(''):'')
-  +((!req.length&&!act.length&&!askOpen&&!Object.values(ASK.mine).some(a=>a.cid===u.id&&askAct(a)))?'<div class="card muted" style="text-align:center;padding:26px 16px">مفيش مهام دلوقتي.<br>هيجيلك تنبيه أول ما مطعم يبعتلك طلب.</div>':'')}
+  +((!req.length&&!act.length&&!askOpen&&!Object.values(ASK.mine).some(a=>a.cid===u.id&&askAct(a)))?'<div class="card muted" style="text-align:center;padding:26px 16px">'+(av?'مفيش مهام دلوقتي.<br>هيجيلك تنبيه أول ما مطعم يبعتلك طلب.':'إنت مش متاح للتوصيل دلوقتي.<br>شغّل «متاح للتوصيل» فوق عشان يوصلك طلبات جديدة.')+'</div>':'')}
 
 function cdet(){const a=U();if(!a||!isSt(a))return home();const u=db.users.find(x=>x.id===view.id);if(!u)return admin();const k=cst(u),rr=myRestBy(u);
  const rows=k.ds.slice().reverse().map(o=>`<tr><td>${new Date(o.doneAt||o.ts).toLocaleString('ar-EG')}</td><td>${esc((R(o.rid)||{}).name||'')}</td><td>${esc(o.uname)}</td><td>${mny((o.dfee??DELIVERY)+' ج')}</td></tr>`).join('');
