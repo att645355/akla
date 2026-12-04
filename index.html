@@ -743,6 +743,7 @@ function stClose(){const e=document.getElementById('stc');if(e)e.remove()}
 function stCol(){stC=(stC+1)%SCOL.length;const e=document.getElementById('stc');if(e)e.style.background=SCOL[stC]}
 function stFont(){stF=(stF+1)%SFN.length;const t=document.getElementById('stt');if(t)t.style.cssText=SFN[stF]}
 function stTab(m){if(m==='t'){stM='t';stcR(stTx())}else{if(stP){stM='p';stcR(stTx())}else document.getElementById('stfi').click()}}
+function storyPick(el,k){const f=el.files&&el.files[0];el.value='';if(!f)return;if(!canSt(k))return toast('الستوري للحسابات الموثّقة بس');stK=k;cropFile(f,9/16,720,false,.86,d=>{stP=d;stM='p';stcR('')})}
 function stPhoto(el){const f=el.files[0];el.value='';if(!f)return;cropFile(f,9/16,720,false,.86,d=>{stP=d;stM='p';stcR('')})}
 const stShr=d=>new Promise(res=>{if(d.length<880000)return res(d);const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);res(c.toDataURL('image/jpeg',.7))};i.onerror=()=>res(d);i.src=d});
 function upBar(on,t){let b=document.getElementById('upb');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='upb';document.body.appendChild(b)}b.innerHTML=`<i></i><span>${t}</span>`}
