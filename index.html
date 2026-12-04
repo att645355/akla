@@ -77,6 +77,9 @@ body.dmv main{padding:0!important;max-width:none}
 .chatf .btn.g{background:rgba(111,159,44,.55);border-color:rgba(182,226,58,.5);color:#f4f8ea}
 .chatf .btn.x{background:transparent;border-color:rgba(255,150,150,.45);color:#ffd9d9}
 .aord{padding:0 0 6px}
+.dmm{position:relative}
+.bubx{position:absolute;top:1px;inset-inline-start:2px;background:none;border:0;color:inherit;opacity:.45;font-size:15px;line-height:1;padding:0 2px;cursor:pointer}
+.dmm.me .bubx{color:#20350a}
 .aord .card{margin-bottom:8px}
 .dmn{padding:12px;text-align:center;color:#b9c6a0;background:rgba(24,32,12,.95);font-size:14px;flex:none}
 .dmq{padding:12px;background:rgba(24,32,12,.95);color:#f1f6e4;flex:none;text-align:center}
@@ -1208,7 +1211,7 @@ function dmBlock(uid){const id=dmId(me,uid);firebase.firestore().collection('dms
 function dmUnblock(uid){const id=dmId(me,uid);firebase.firestore().collection('dms').doc(id).set({blk:firebase.firestore.FieldValue.arrayRemove(me)},{merge:true}).then(()=>toast('اتفك الحظر')).catch(()=>toast('مقدرناش نفك الحظر'))}
 function dmReport(uid){const r=prompt('اكتب سبب الإبلاغ');if(!r)return;firebase.firestore().collection('reports').add({by:me,chat:dmId(me,uid),uid,reason:String(r).slice(0,200),ts:Date.now()}).then(()=>toast('وصلنا الإبلاغ')).catch(()=>toast('مقدرناش نبعت الإبلاغ'))}
 function pIds(uid){const ids=[dmId(me,uid)];Object.values(ASK.mine).forEach(a=>{if(a&&(a.uid===me||a.cid===me)&&(a.uid===me?a.cid:a.uid)===uid)ids.push(a.id)});return ids}
-function dmDelAsk(uid){const p=C.profiles[uid]||{};askDel2('تحذف الدردشة مع '+esc(p.name||'الشخص ده')+'؟ هتتشال من قايمتك ومن شاشتك بس، والطرف التاني بتفضل عنده.','حذف الدردشة',()=>{dmUnwatch();dmHideIds(pIds(uid));if(view.n==='dm')go('chats')})}
+function dmDelAsk(uid){const p=C.profiles[uid]||{};askDel2('تحذف الدردشة مع '+esc(p.name||'الشخص ده')+'؟ هتتشال من قايمتك ومن شاشتك بس، والطرف التاني بتفضل عنده.','حذف الدردشة',async()=>{await dmWipeMine(uid);dmUnwatch();dmHideIds(pIds(uid));if(view.n==='dm')go('chats')})}
 function dmMenu(uid){const id=dmId(me,uid),d=DM.list[id]||{},p=C.profiles[uid]||{},blk=((d.blk)||[]).includes(uid);
  shOpen('<div style="padding:4px 6px 8px"><b>'+nmHTML(uid,p.name)+'</b></div>'
   +shB(IC.tr,'حذف الدردشة',"shClose();dmDelAsk('"+uid+"')",1)
@@ -1223,9 +1226,19 @@ function chatRow(o){const click=o.kind==='a'?"chatOpen('"+o.id+"')":"go('dm',{id
  const menu=(o.uid&&!String(o.id).startsWith('s_'))?"<button class=\"icb\" onclick=\"event.stopPropagation();dmMenu('"+o.uid+"')\" aria-label=\"خيارات\">⋯</button>":'';
  return '<div class="chrow" onclick="'+click+'"><div class="chav" '+img+' onclick="event.stopPropagation();go(\'uprof\',{id:\''+o.uid+'\'})">'+ini+'</div><div class="sp"><div class="chn"><b>'+nmHTML(o.p.id,o.p.name)+'</b>'+ctx+'</div><div class="chm">'+sub+'</div></div><div class="cht"><span>'+tt+'</span>'+un+'</div>'+menu+'</div>'}
 /* ---------- الشات الموحّد: مكوّن واحد لكل المحادثات في الموقع ---------- */
+function dmHidL(){try{return JSON.parse(localStorage.getItem('dmhid_'+me)||'[]')}catch(e){return []}}
+function dmHid(){const o={};dmHidL().forEach(x=>o[x]=1);return o}
+function dmHidSet(id){try{const a=dmHidL();if(a.indexOf(id)<0){a.push(id);localStorage.setItem('dmhid_'+me,JSON.stringify(a.slice(-600)))}}catch(e){}}
+function dmMsgMenu(ev,mid){if(ev&&ev.cancelable)ev.preventDefault();const m=DM.msgs[mid];if(!m)return;const mine=m.uid===me;
+ shOpen('<div style="padding:4px 6px 8px"><b>'+esc(String(m.t||'').slice(0,40))+'</b></div>'
+  +(mine?shB(IC.tr,'حذف للجميع',"shClose();dmMsgDel('"+mid+"',1)",1):'')
+  +shB(IC.tr,'حذف عندي',"shClose();dmMsgDel('"+mid+"',0)",1))}
+async function dmMsgDel(mid,all){if(all){try{const cid=DM.w&&DM.w.id;if(cid)await firebase.firestore().collection('dms').doc(cid).collection('msgs').doc(mid).delete();toast('اتحذفت للجميع')}catch(e){toast('مقدرناش نحذف الرسالة')}}else{dmHidSet(mid);toast('اتحذفت عندك')}try{delete DM.msgs[mid]}catch(e){}render()}
+async function dmWipeMine(uid){try{const id=dmId(me,uid),col=firebase.firestore().collection('dms').doc(id).collection('msgs'),sn=await col.where('uid','==',me).get();await Promise.all(sn.docs.map(d=>d.delete().catch(()=>{})))}catch(e){}}
 function chatEmpty(t){return '<div class="chempty">'+(t||'ابدأ المحادثة')+'</div>'}
 function bub(m,mine,seen){const tk=mine?'<svg class="tk '+(seen?'sn':'sd')+'" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5l3.2 3.2L11 6.5"/>'+(seen?'<path d="M8 11.8l1 .9L15.5 6.5"/>':'')+'</svg>':'';
- return '<div class="dmm '+(mine?'me':'ot')+'">'+esc(m.t)+'<small>'+new Date(m.ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+tk+'</small></div>'}
+ const bx=m.id?'<button class="bubx" aria-label="خيارات الرسالة" onclick="event.stopPropagation();dmMsgMenu(event,\''+m.id+'\')">⋯</button>':'';
+ return '<div class="dmm '+(mine?'me':'ot')+'">'+bx+esc(m.t)+'<small>'+new Date(m.ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+tk+'</small></div>'}
 function chatInput(o){o=o||{};const fn=o.send||'dmSend()';return '<div class="dmc"><input id="'+(o.id||'dmi')+'" class="sp" maxlength="'+(o.max||500)+'" placeholder="'+(o.ph||'اكتب رسالتك...')+'" onkeydown="if(event.key===\'Enter\')'+fn+'"><button class="snd" aria-label="إرسال" onclick="'+fn+'">'+CHSEND+'</button></div>'}
 function chatNote(t){return '<div class="dmn">'+t+'</div>'}
 function chatThread(cfg){cfg=cfg||{};const bid=cfg.bid||'dmbx';setTimeout(()=>{const e=document.getElementById(bid);if(e)e.scrollTop=e.scrollHeight},0);
@@ -1234,7 +1247,7 @@ function dmChat(uid){uid=uid||view.id;const u=U();if(!u)return login();const p=C
  if(!dmVer(uid)&&!d)return '<div class="card muted" style="text-align:center;margin-top:20px">المحادثة دي للحسابات الموثّقة بس</div>';
  if(!C.profiles[uid]&&FB_ON&&!dmChat.f[uid]){dmChat.f[uid]=1;firebase.firestore().collection('profiles').doc(uid).get().then(x=>{if(x.exists){C.profiles[uid]=x.data();rebuild();render()}}).catch(()=>{})}
  dmWatch(uid);dmSeen(id);
- const ms=Object.values(DM.msgs).sort((a,b)=>(a.ts||0)-(b.ts||0));
+ const _hid=dmHid();const ms=Object.entries(DM.msgs).map(([id,m])=>Object.assign({id},m)).filter(m=>!_hid[m.id]).sort((a,b)=>(a.ts||0)-(b.ts||0));
  const oseen=((d&&d.seen)||{})[uid]||0;const tkf=(two,cl)=>'<svg class="tk '+cl+'" viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5l3.2 3.2L11 6.5"/>'+(two?'<path d="M8 11.8l1 .9L15.5 6.5"/>':'')+'</svg>';
  const bubbles=ms.length?ms.map(m=>bub(m,m.uid===me,oseen>=(m.ts||0))).join(''):'<div class="muted" style="text-align:center;margin:auto;color:#b9c6a0">'+(d||!DMREQ?'':'ابعت رسالة تعريف واحدة عشان يقبل طلبك')+'</div>';
  const st=d?(DMREQ?(d.st||'ok'):'ok'):(DMREQ?'new':'old'),iReq=!d||d.req===me,rc=(d&&d.rc)||1;
